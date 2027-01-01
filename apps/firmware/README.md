@@ -229,7 +229,7 @@ checksum says whether a build is the published one
 ### Going quiet when nothing plays
 
 The Car Thing is powered by the computer's USB port, and every ping it sends
-wakes the browser tab at the other end. From 0.2.4 (`bridge/idle.go`):
+wakes the browser tab at the other end. Since 0.2.4 (`bridge/idle.go`):
 
 * While music plays, a ping every 2 seconds keeps the screen in time, as
   before. While it does not, one every 30 seconds only checks the computer is
@@ -256,6 +256,15 @@ the one next to it 10% brighter, between 10% and 100%; the bar that shows the
 volume shows the new level. A press that finds the screen switched off only
 lights it. The level is set when `refraind` starts and again each time the
 screen is switched back on.
+
+The percentage is of full brightness. The backlight's own number runs the
+other way on this hardware: the driver turns it straight into a PWM duty, and
+a longer duty is a darker screen, so 255 is the dimmest and 1 the brightest
+(0 switches the backlight off, and is never written). The firmware's own
+service follows the same rule: about 180 in a dim room, about 110 in a bright
+one. Refrain 0.2.4 wrote the percentage straight through and so had the scale
+upside down; 0.2.5 corrects it. `-backlight-inverted=false` is there for a
+screen that runs the usual way.
 
 The chosen level is kept in `/var/lib/refrain/brightness`, on a partition that
 survives restarts and is shared by both system slots: the Car Thing loses

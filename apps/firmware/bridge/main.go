@@ -46,6 +46,7 @@ func main() {
 		offNoHost = flag.Duration("screen-off-idle", defaultScreenOffNoHost, "switch the screen off after this long without a computer (0: never)")
 		bright    = flag.Int("brightness", defaultBrightness, "screen brightness in percent until another is chosen with the two left buttons on top (0: leave the brightness to the firmware's light-sensor service, if that is running)")
 		brightAt  = flag.String("brightness-file", defaultBrightnessFile, "where the chosen brightness is kept across restarts (empty: it is not kept)")
+		brightInv = flag.Bool("backlight-inverted", true, "the backlight's own number runs from bright (low) to dim (high), as it does on the Car Thing")
 	)
 	flag.Parse()
 	if *showVer {
@@ -57,7 +58,7 @@ func main() {
 
 	var brightness *brightnessControl
 	if *bright > 0 {
-		if light := findBacklight(); light != nil {
+		if light := findBacklight(*brightInv); light != nil {
 			brightness = newBrightness(light, *bright, *brightAt)
 			brightness.apply()
 			log.Printf("screen: brightness %d%% (%d of %d)", brightness.current(), light.level(brightness.current()), light.max)

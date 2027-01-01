@@ -106,33 +106,48 @@ func (s sysfsScreen) set(on bool) error {
 
 // backlight sets how bright the screen is, through the kernel's backlight
 // class (brightness, out of max_brightness).
+//
+// On the Car Thing the number runs the other way: 255 is the dimmest the
+// screen goes and 1 the brightest. (The driver turns the number straight into
+// a PWM duty, and on this board a longer duty is a darker backlight. The
+// firmware's own light-sensor service follows the same rule: it writes about
+// 180 in a dim room and about 110 in a bright one.) Refrain 0.2.4 had this
+// upside down.
 type backlight struct {
-	path string
-	max  int
+	path     string
+	max      int
+	inverted bool // a higher number is a dimmer screen
 }
 
-func findBacklight() *backlight {
+func findBacklight(inverted bool) *backlight {
 	matches, _ := filepath.Glob("/sys/class/backlight/*/brightness")
 	if len(matches) == 0 {
 		return nil
 	}
-	return openBacklight(filepath.Dir(matches[0]))
+	return openBacklight(filepath.Dir(matches[0]), inverted)
 }
 
-func openBacklight(dir string) *backlight {
+func openBacklight(dir string, inverted bool) *backlight {
 	raw, err := os.ReadFile(filepath.Join(dir, "max_brightness"))
 	max, convErr := strconv.Atoi(strings.TrimSpace(string(raw)))
 	if err != nil || convErr != nil || max <= 0 {
 		return nil
 	}
-	return &backlight{path: filepath.Join(dir, "brightness"), max: max}
+	return &backlight{path: filepath.Join(dir, "brightness"), max: max, inverted: inverted}
 }
 
-// level turns a percentage into the driver's own scale. It never comes out
-// as 0, which would be a black screen that looks like a dead device.
+// level turns a percentage of full brightness into the driver's own number.
+// It never comes out as 0: this driver takes 0 as "backlight off", whichever
+// way the scale runs.
 func (b *backlight) level(percent int) int {
 	if percent > 100 {
 		percent = 100
+	}
+	if percent < 0 {
+		percent = 0
+	}
+	if b.inverted {
+		percent = 100 - percent
 	}
 	level := (percent*b.max + 50) / 100
 	if level < 1 {

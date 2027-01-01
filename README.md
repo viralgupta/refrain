@@ -190,14 +190,16 @@ Verified on one Car Thing (Thing Labs 8.9.2, kernel 4.9.113) from Windows 11:
   instead of every 2, the link held, and after five paused minutes the
   backlight was switched off. Without a computer it went off after two
   minutes. Switching it back on was seen with a test copy of the daemon.
-* A steady brightness (0.2.4): the firmware's auto-brightness service stays
-  stopped after a restart and the screen sits at 60%, also after having been
+* A steady brightness: the firmware's auto-brightness service stays stopped
+  after a restart and the screen keeps its level, also after having been
   switched off and on.
-* The brightness buttons (0.2.4), with presses injected into the device's
-  input node: the first top button took the screen down 10% a press and the
-  second up, the bar on screen showed the level, the other top buttons did
-  nothing, and each level was saved. A daemon started with a saved level took
-  it up.
+* The brightness buttons, by hand and with presses injected into the device's
+  input node: the leftmost top button takes the level down 10% a press and the
+  one next to it up, the bar on screen shows the level, the other top buttons
+  do nothing, and each level is saved. 0.2.4 had the scale upside down (its
+  100% was the dimmest the screen goes, which its owner saw at once); on this
+  backlight a higher number is a dimmer screen. With 0.2.5 the driver's own
+  readout of the backlight's duty falls as the percentage rises.
 * The start-up picture: on the test device Refrain's "Starting…" screen shows
   where the firmware's DeskThing picture was (seen by eye; nothing on the
   device can capture the screen before the browser starts).
@@ -208,9 +210,8 @@ Not verified:
   bootloader's record, but the device has not been made to start from it.
 * The screen coming back on by itself when paused music is played again, and
   an uninstall handing the brightness back to the firmware's service.
-* The brightness buttons pressed by hand (that the first and second key codes
-  are the two leftmost buttons is taken from how the buttons are numbered, not
-  seen), and a changed level surviving a real restart of the device.
+* A changed brightness level surviving a real restart of the device (a
+  separately started daemon did take a saved level up).
 * A first install through the website on a device that has no Refrain yet,
   and the website's uninstall. The device-side scripts they run were verified
   by hand.

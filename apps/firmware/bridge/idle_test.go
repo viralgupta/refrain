@@ -176,7 +176,12 @@ func TestBrightnessIsAPercentageOfWhatTheDriverAllows(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "max_brightness"), []byte("255\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	light := openBacklight(dir)
+	written := func() string {
+		raw, _ := os.ReadFile(filepath.Join(dir, "brightness"))
+		return string(raw)
+	}
+	// a screen whose number rises with its brightness
+	light := openBacklight(dir, false)
 	if light == nil {
 		t.Fatal("the backlight was not found")
 	}
@@ -184,16 +189,41 @@ func TestBrightnessIsAPercentageOfWhatTheDriverAllows(t *testing.T) {
 		if err := light.setPercent(percent); err != nil {
 			t.Fatal(err)
 		}
-		got, _ := os.ReadFile(filepath.Join(dir, "brightness"))
-		if string(got) != want {
-			t.Errorf("%d%%: wrote %q, want %q", percent, got, want)
+		if written() != want {
+			t.Errorf("%d%%: wrote %q, want %q", percent, written(), want)
 		}
 	}
 	if (&backlight{max: 20}).level(1) != 1 {
 		t.Error("a small percentage of a short scale must not come out as 0: that is a black screen")
 	}
-	if openBacklight(t.TempDir()) != nil {
+	if openBacklight(t.TempDir(), false) != nil {
 		t.Error("a folder without max_brightness is not a backlight")
+	}
+}
+
+// The Car Thing's own screen: 255 is dimmest, 1 is brightest, 0 is off.
+// Refrain 0.2.4 wrote the percentage straight through, so its "100%" was the
+// dimmest the screen goes.
+func TestOnTheCarThingBrighterIsALowerNumber(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "max_brightness"), []byte("255\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	light := openBacklight(dir, true)
+	for percent, want := range map[int]int{100: 1, 90: 26, 60: 102, 50: 128, 10: 230} {
+		if got := light.level(percent); got != want {
+			t.Errorf("%d%%: level %d, want %d", percent, got, want)
+		}
+	}
+	for percent := brightnessMin; percent < brightnessMax; percent += brightnessStep {
+		if light.level(percent+brightnessStep) >= light.level(percent) {
+			t.Errorf("%d%% must be a lower number than %d%%", percent+brightnessStep, percent)
+		}
+	}
+	for percent := 0; percent <= 100; percent++ {
+		if light.level(percent) < 1 {
+			t.Fatalf("%d%% came out as 0, which switches the backlight off", percent)
+		}
 	}
 }
 
@@ -218,7 +248,7 @@ func testLight(t *testing.T) (*backlight, func() string) {
 	if err := os.WriteFile(filepath.Join(dir, "max_brightness"), []byte("255\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	light := openBacklight(dir)
+	light := openBacklight(dir, true) // as on the device: a lower number is brighter
 	return light, func() string {
 		raw, _ := os.ReadFile(filepath.Join(dir, "brightness"))
 		return string(raw)
@@ -234,8 +264,8 @@ func TestBrightnessStepsStayWithinLimitsAndAreRemembered(t *testing.T) {
 		t.Fatalf("nothing saved: want the default 60, got %d", c.current())
 	}
 	c.apply()
-	if written() != "153" {
-		t.Fatalf("60%% of 255 is 153, wrote %q", written())
+	if written() != "102" {
+		t.Fatalf("60%% bright is 102 on this screen, wrote %q", written())
 	}
 	if got := c.adjust(-brightnessStep); got != 50 || written() != "128" {
 		t.Fatalf("one step down: %d%%, wrote %q", got, written())
@@ -249,8 +279,8 @@ func TestBrightnessStepsStayWithinLimitsAndAreRemembered(t *testing.T) {
 	for i := 0; i < 20; i++ {
 		c.adjust(brightnessStep)
 	}
-	if c.current() != 100 || written() != "255" {
-		t.Fatalf("stepping up must stop at 100%%, got %d (%q)", c.current(), written())
+	if c.current() != 100 || written() != "1" {
+		t.Fatalf("stepping up must stop at 100%%, the brightest, got %d (%q)", c.current(), written())
 	}
 	c.adjust(-3 * brightnessStep)
 
