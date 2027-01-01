@@ -24,6 +24,11 @@ type bridgeConfig struct {
 	DeviceName  string
 	ArtSize     int
 	LinkTimeout time.Duration
+	// Pace decides how often to ping and when the screen may go dark (idle.go).
+	// Its LinkTimeout is taken from the one above.
+	Pace pacing
+	// Screen switches the backlight; nil leaves the screen alone.
+	Screen screenPower
 	// OnFirstUI runs once, when the screen's page first connects: the moment
 	// the whole chain (system, daemon, browser, page) is known to have come up.
 	OnFirstUI func()
@@ -36,6 +41,8 @@ type envelope struct {
 	Session string `json:"session"`
 	// track / lyrics / artwork
 	ID string `json:"id"`
+	// state
+	Playing *bool `json:"playing"`
 	// artwork header
 	Mime   string `json:"mime"`
 	Size   int    `json:"size"`
@@ -81,13 +88,56 @@ type bridge struct {
 	art      *artwork
 	pending  *artAssembly
 	artCount int
+
+	playing    bool      // the last state said music is playing
+	lastActive time.Time // music last played, or the device was last touched
+	lastPing   time.Time
+	screenOff  bool
 }
 
 func newBridge(cfg bridgeConfig) *bridge {
 	if cfg.LinkTimeout <= 0 {
 		cfg.LinkTimeout = defaultLinkTimeout
 	}
-	return &bridge{cfg: cfg, clients: make(map[*uiClient]struct{})}
+	return &bridge{cfg: cfg, clients: make(map[*uiClient]struct{}), lastActive: time.Now()}
+}
+
+// markActive notes that somebody is using the device, which keeps (or turns)
+// the screen on.
+func (b *bridge) markActive() {
+	b.mu.Lock()
+	b.lastActive = time.Now()
+	b.mu.Unlock()
+	b.updateScreen()
+}
+
+// screenIsOff says whether the idle policy has the screen switched off.
+func (b *bridge) screenIsOff() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.screenOff
+}
+
+// updateScreen applies the screen policy. Safe to call from anywhere.
+func (b *bridge) updateScreen() {
+	b.mu.Lock()
+	on := b.cfg.Pace.screenOn(b.linkUp, b.playing, time.Since(b.lastActive))
+	changed := on == b.screenOff
+	if changed {
+		b.screenOff = !on
+	}
+	screen := b.cfg.Screen
+	b.mu.Unlock()
+	if !changed || screen == nil {
+		return
+	}
+	if err := screen.set(on); err != nil {
+		log.Printf("screen: %v", err)
+	} else if on {
+		log.Printf("screen: on")
+	} else {
+		log.Printf("screen: off (nothing playing)")
+	}
 }
 
 func (b *bridge) setSender(f func([]byte) bool) {
@@ -147,6 +197,9 @@ func (b *bridge) onSerialLine(line []byte) {
 	b.lastRx = now
 	wasUp := b.linkUp
 	b.linkUp = true
+	if !wasUp {
+		b.lastActive = now
+	}
 	send := b.send
 	var forward []byte
 	var extra [][]byte
@@ -156,6 +209,7 @@ func (b *bridge) onSerialLine(line []byte) {
 		// A new session: drop everything we knew, acknowledge, wait for the snapshot.
 		b.session = env.Session
 		b.resetSnapshotLocked()
+		b.lastActive = now
 		forward = line
 		if send != nil {
 			ack := b.helloMessage(env.Session)
@@ -171,6 +225,7 @@ func (b *bridge) onSerialLine(line []byte) {
 			b.art = nil
 			b.pending = nil
 			b.state = nil
+			b.lastActive = now
 		}
 		b.track = line
 		forward = line
@@ -180,6 +235,13 @@ func (b *bridge) onSerialLine(line []byte) {
 		stamped := stamp(line, now)
 		b.state = stamped
 		forward = stamped
+		// The screen's countdown starts when the music stops, and is not
+		// restarted by the states that merely answer a ping while paused.
+		playing := env.Playing != nil && *env.Playing
+		if playing || b.playing {
+			b.lastActive = now
+		}
+		b.playing = playing
 	case "lyrics":
 		// Only lyrics for the track on screen are kept for replay; a late
 		// answer for the previous track must not replace them.
@@ -205,6 +267,7 @@ func (b *bridge) onSerialLine(line []byte) {
 		// The computer is leaving on purpose: go idle now, not after the timeout.
 		b.linkUp = false
 		b.resetSnapshotLocked()
+		b.lastActive = now
 		clients := b.clientListLocked()
 		b.mu.Unlock()
 		if wasUp {
@@ -270,11 +333,13 @@ func (b *bridge) onSerialLine(line []byte) {
 	if resync && send != nil {
 		send(b.helloMessage(""))
 	}
+	b.updateScreen()
 }
 
 func (b *bridge) resetSnapshotLocked() {
 	b.track, b.trackID, b.state, b.theme = nil, "", nil, nil
 	b.lyrics, b.lyricsOn, b.art, b.pending = nil, false, nil, nil
+	b.playing = false
 }
 
 func (b *bridge) artReadyLocked() []byte {
@@ -297,16 +362,20 @@ func (b *bridge) watchLink() {
 	defer t.Stop()
 	for range t.C {
 		b.mu.Lock()
-		if b.linkUp && time.Since(b.lastRx) > b.cfg.LinkTimeout {
+		pace := b.cfg.Pace
+		pace.LinkTimeout = b.cfg.LinkTimeout
+		if timeout := pace.linkTimeout(b.playing); b.linkUp && time.Since(b.lastRx) > timeout {
 			b.linkUp = false
 			b.resetSnapshotLocked()
+			b.lastActive = time.Now()
 			clients := b.clientListLocked()
 			b.mu.Unlock()
-			log.Printf("link: no data for %s, marking computer as disconnected", b.cfg.LinkTimeout)
+			log.Printf("link: no data for %s, marking computer as disconnected", timeout)
 			broadcast(clients, linkMessage(false))
 			continue
 		}
 		b.mu.Unlock()
+		b.updateScreen()
 	}
 }
 
@@ -315,17 +384,33 @@ func (b *bridge) watchLink() {
 // stays in sync even when the sending browser tab is in the background, where
 // its own timers are slowed to a crawl. While nobody is listening the device
 // stays silent rather than filling the serial buffer with stale pings.
-func (b *bridge) pingLoop(interval time.Duration) {
-	if interval <= 0 {
+//
+// While nothing plays there is no clock to keep in step, and the computer
+// reports a change of its own accord, so the pings drop to a slow check that
+// it is still there: each one wakes the browser, which costs a laptop battery.
+func (b *bridge) pingLoop() {
+	pace := b.cfg.Pace
+	if pace.Ping <= 0 {
 		return
 	}
-	t := time.NewTicker(interval)
+	t := time.NewTicker(pace.Ping)
 	defer t.Stop()
 	for range t.C {
 		b.mu.Lock()
 		up, send := b.linkUp, b.send
+		// The ticker is never exactly on time, so a ping counts as due a
+		// little early. Before the first ping the time since the last one is
+		// the largest there is, and adding to that would wrap around.
+		since := time.Since(b.lastPing)
+		if !b.lastPing.IsZero() {
+			since += pace.Ping / 10
+		}
+		due := pace.pingDue(b.playing, since)
+		if up && send != nil && due {
+			b.lastPing = time.Now()
+		}
 		b.mu.Unlock()
-		if up && send != nil {
+		if up && send != nil && due {
 			send(pingMessage)
 		}
 	}
@@ -337,6 +422,9 @@ func (b *bridge) onSerialClosed() {
 	wasUp := b.linkUp
 	b.linkUp = false
 	b.resetSnapshotLocked()
+	if wasUp {
+		b.lastActive = time.Now()
+	}
 	clients := b.clientListLocked()
 	b.mu.Unlock()
 	if wasUp {
@@ -368,6 +456,8 @@ func (b *bridge) notifyUI(msg []byte) {
 	clients := b.clientListLocked()
 	b.mu.Unlock()
 	broadcast(clients, msg)
+	// Everything reported this way is somebody using the knob or a button.
+	b.markActive()
 }
 
 // --- UI clients -------------------------------------------------------------

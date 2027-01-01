@@ -43,6 +43,7 @@ type inputReader struct {
 	invertKnob bool
 	volumeStep int
 	back       *pressCounter // the button below the knob: counts single, double and triple presses
+	brightness *brightnessControl
 
 	mu       sync.Mutex
 	knobAcc  int
@@ -215,12 +216,17 @@ func (in *inputReader) button(code uint16, value int32) {
 		return // key autorepeat
 	}
 	pressed := value == 1
-	// Only the back button (below the knob) is bound; what it does is decided
-	// once its presses have been counted (backPresses). The other buttons are
-	// reported to the UI but intentionally do nothing.
+	// The back button (below the knob): what it does is decided once its
+	// presses have been counted (backPresses).
 	if name == "back" && pressed && in.back != nil {
 		in.back.press()
 	}
+	// The two left buttons on top: screen brightness, down and up.
+	if pressed && in.brightness != nil && (name == "preset1" || name == "preset2") {
+		in.brightnessButton(name == "preset2")
+		return
+	}
+	// The other buttons are reported to the UI but intentionally do nothing.
 	in.bridge.notifyUI([]byte(fmt.Sprintf(`{"type":"input","control":%q,"pressed":%t,"sent":false}`, name, pressed)))
 }
 
@@ -236,4 +242,20 @@ func (in *inputReader) backPresses(presses int) {
 	}
 	sent := in.bridge.command(action, nil)
 	in.bridge.notifyUI([]byte(fmt.Sprintf(`{"type":"input","control":"back","presses":%d,"action":%q,"sent":%t}`, presses, action, sent)))
+}
+
+// brightnessButton makes the screen a step dimmer or brighter and has the
+// page show the new level. A press that finds the screen switched off only
+// lights it, as any other button does: nobody means to change a setting on a
+// screen they cannot see.
+func (in *inputReader) brightnessButton(up bool) {
+	percent := in.brightness.current()
+	if !in.bridge.screenIsOff() {
+		step := -brightnessStep
+		if up {
+			step = brightnessStep
+		}
+		percent = in.brightness.adjust(step)
+	}
+	in.bridge.notifyUI([]byte(fmt.Sprintf(`{"type":"input","control":"brightness","percent":%d,"sent":false}`, percent)))
 }

@@ -30,7 +30,9 @@ the song's start, before that to the song before. The page shows a skip icon
 over the artwork at once, and holds the pause icon back for a second and a
 half after a skip or a new song: the player reports "not playing" for a few
 tenths of a second at each.
-The other buttons are reported to the page and otherwise ignored.
+The two left buttons on top change the screen's brightness (see
+"Brightness" below). The other buttons are reported to the page and otherwise
+ignored.
 `refraind -h` lists the flags (`-invert-knob`, `-volume-step`, …).
 
 #### Telling the bootloader the start-up worked
@@ -195,7 +197,7 @@ What changes on the device:
 | path | |
 |---|---|
 | `/usr/share/refrain/` | new: `bin/refraind`, `ui/`, `modules/`, `splash.png`, `backup/`, `uninstall.sh`, `engine.sh`, `VERSION` |
-| `/etc/supervisor.d/refrain.conf` | new: starts `refraind`, points the kiosk browser at the Refrain page, and keeps `superbird`, `bluetoothd` and `swupdate` from starting |
+| `/etc/supervisor.d/refrain.conf` | new: starts `refraind`, points the kiosk browser at the Refrain page, and keeps `superbird`, `bluetoothd`, `swupdate` and `backlight` (the firmware's auto-brightness) from starting |
 | `/etc/init.d/S49usbgadget` | replaced (original in `backup/`) |
 | `/etc/aml-weston.ini` | two lines changed (original in `backup/`): the window system's background picture and colour, which the firmware sets to a DeskThing picture. Skipped, with a note, on a firmware that has no such line |
 | `misc` partition | not by the installer: `refraind` writes two bytes of the bootloader's slot record on each start-up (see above), as the firmware's own app does |
@@ -220,14 +222,50 @@ packs the payload. Needs Go 1.22+, GNU tar and `sha256sum`. On Windows the
 scripts run in Git for Windows' bash, which `tools/run-bash.mjs` finds (plain
 `bash` there is usually the WSL launcher).
 
-The payload is reproducible: the same sources give the same bytes. Built from
-this repository as it stands, 0.2.3 has the checksum of the release
-(`7ed71a06…b173`, in `apps/web/public/firmware/manifest.json`). Two lines that
-ship on the device are kept word for word for that reason and still name files
-by their old paths: the comment at the top of `ui/refrain.js`
-(`protocol/PROTOCOL.md`, now `docs/PROTOCOL.md`) and the first line of the
-generated `noto.css` (`firmware/tools/make-fonts.mjs`, now
-`packages/device-fonts/build.mjs`). Reword them with the next version.
+The payload is reproducible: the same sources give the same bytes, so its
+checksum says whether a build is the published one
+(`apps/web/public/firmware/manifest.json`).
+
+### Going quiet when nothing plays
+
+The Car Thing is powered by the computer's USB port, and every ping it sends
+wakes the browser tab at the other end. From 0.2.4 (`bridge/idle.go`):
+
+* While music plays, a ping every 2 seconds keeps the screen in time, as
+  before. While it does not, one every 30 seconds only checks the computer is
+  still there; a change (play, a new song, the volume) still arrives at once,
+  because the computer reports those by itself. Silence counts as "gone" after
+  7 seconds while playing and 37 while paused.
+* The screen's backlight is switched off after 5 minutes with nothing playing,
+  and after 2 minutes without a computer (asleep, unplugged from the browser).
+  Music starting, a computer appearing, the knob or a button light it again.
+  It is switched through the Amlogic driver's `/sys/class/aml_bl/power` (the
+  standard `bl_power` is ignored by this driver).
+
+`-idle-ping`, `-screen-off-paused` and `-screen-off-idle` change the three
+times; `0` for either screen time keeps the screen on.
+
+### Brightness
+
+The firmware's own `backlight` service (`sp-als-backlight`) changes the
+screen's brightness with the light in the room. Refrain's installer keeps it
+from starting, and `refraind` holds the brightness steady instead.
+
+It starts at 60%. The leftmost button on top makes the screen 10% dimmer and
+the one next to it 10% brighter, between 10% and 100%; the bar that shows the
+volume shows the new level. A press that finds the screen switched off only
+lights it. The level is set when `refraind` starts and again each time the
+screen is switched back on.
+
+The chosen level is kept in `/var/lib/refrain/brightness`, on a partition that
+survives restarts and is shared by both system slots: the Car Thing loses
+power whenever the computer sleeps, and should come back as it was left.
+
+`-brightness <percent>` on `refraind`'s command line in
+`/etc/supervisor.d/refrain.conf` changes the level a device starts with;
+`-brightness 0` leaves the brightness alone and the two buttons unused, for a
+device where the firmware's service is left running. Uninstalling removes the
+saved level and gives the brightness back to that service.
 
 ## Working on it
 

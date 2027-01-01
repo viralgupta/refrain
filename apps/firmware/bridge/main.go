@@ -40,7 +40,12 @@ func main() {
 		showVer   = flag.Bool("version", false, "print version and exit")
 		artWidth  = flag.Int("art-size", 480, "album art edge length, in pixels, requested from the computer")
 		linkGrace = flag.Duration("link-timeout", defaultLinkTimeout, "consider the computer gone after this long without data")
-		pingEvery = flag.Duration("ping", defaultPingInterval, "how often to ask the computer for a fresh playback state (0 disables)")
+		pingEvery = flag.Duration("ping", defaultPingInterval, "how often to ask the computer for a fresh playback state while music plays (0 disables)")
+		idlePing  = flag.Duration("idle-ping", defaultIdlePing, "how often to ask while nothing is playing: each ping wakes the browser on the computer")
+		offPaused = flag.Duration("screen-off-paused", defaultScreenOffPaused, "switch the screen off after this long with nothing playing (0: never)")
+		offNoHost = flag.Duration("screen-off-idle", defaultScreenOffNoHost, "switch the screen off after this long without a computer (0: never)")
+		bright    = flag.Int("brightness", defaultBrightness, "screen brightness in percent until another is chosen with the two left buttons on top (0: leave the brightness to the firmware's light-sensor service, if that is running)")
+		brightAt  = flag.String("brightness-file", defaultBrightnessFile, "where the chosen brightness is kept across restarts (empty: it is not kept)")
 	)
 	flag.Parse()
 	if *showVer {
@@ -50,10 +55,31 @@ func main() {
 	log.SetFlags(log.Ltime | log.Lmicroseconds)
 	log.Printf("refraind %s starting (tty=%s listen=%s)", version, *ttyPath, *listen)
 
+	var brightness *brightnessControl
+	if *bright > 0 {
+		if light := findBacklight(); light != nil {
+			brightness = newBrightness(light, *bright, *brightAt)
+			brightness.apply()
+			log.Printf("screen: brightness %d%% (%d of %d)", brightness.current(), light.level(brightness.current()), light.max)
+		} else {
+			log.Printf("screen: no brightness control found; the brightness is left alone")
+		}
+	}
+	var screen screenPower
+	if *offPaused > 0 || *offNoHost > 0 {
+		if found := findScreen(); found != nil {
+			screen = found
+			if brightness != nil {
+				screen = steadyScreen{screenPower: found, restore: brightness.apply}
+			}
+		}
+	}
 	b := newBridge(bridgeConfig{
 		DeviceName:  *name,
 		ArtSize:     *artWidth,
 		LinkTimeout: *linkGrace,
+		Pace:        pacing{Ping: *pingEvery, IdlePing: *idlePing, ScreenOffPaused: *offPaused, ScreenOffNoHost: *offNoHost},
+		Screen:      screen,
 		OnFirstUI: func() {
 			if *noMark {
 				return
@@ -74,7 +100,7 @@ func main() {
 	b.setSender(link.send)
 	go link.run()
 	go b.watchLink()
-	go b.pingLoop(*pingEvery)
+	go b.pingLoop()
 
 	if !*noInput {
 		in := &inputReader{
@@ -82,6 +108,7 @@ func main() {
 			grab:       !*noGrab,
 			invertKnob: *invert,
 			volumeStep: *volStep,
+			brightness: brightness,
 		}
 		in.back = &pressCounter{window: *multi, act: in.backPresses}
 		go in.run()
@@ -97,4 +124,8 @@ func main() {
 	signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)
 	<-sig
 	log.Printf("refraind stopping")
+	if screen != nil {
+		// never leave the device dark with nothing running to light it again
+		_ = screen.set(true)
+	}
 }

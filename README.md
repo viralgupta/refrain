@@ -2,8 +2,9 @@
 
 Turns a Spotify Car Thing into a now-playing display for YouTube Music: album
 art and time-synced lyrics on the screen, the knob for volume, the button under
-it for play/pause (twice for the next song, three times for the previous one).
-One screen, nothing to configure.
+it for play/pause (twice for the next song, three times for the previous one),
+and the two left buttons on top for the screen's brightness. One screen,
+nothing to configure.
 
 ![The Car Thing's screen: album art on the left, the song's title and the lyrics on the right, with the word being sung lit](docs/images/screen.png)
 
@@ -184,6 +185,19 @@ Verified on one Car Thing (Thing Labs 8.9.2, kernel 4.9.113) from Windows 11:
 * Installing onto the slot that is not running
   (`apps/firmware/tools/install-other-slot.sh`): afterwards all 52 of its Refrain
   files matched the package and its settings matched the running slot's.
+* Going quiet when nothing plays (0.2.4), with the real sender connected and
+  the music paused: the device asked for the playback state every 30 seconds
+  instead of every 2, the link held, and after five paused minutes the
+  backlight was switched off. Without a computer it went off after two
+  minutes. Switching it back on was seen with a test copy of the daemon.
+* A steady brightness (0.2.4): the firmware's auto-brightness service stays
+  stopped after a restart and the screen sits at 60%, also after having been
+  switched off and on.
+* The brightness buttons (0.2.4), with presses injected into the device's
+  input node: the first top button took the screen down 10% a press and the
+  second up, the bar on screen showed the level, the other top buttons did
+  nothing, and each level was saved. A daemon started with a saved level took
+  it up.
 * The start-up picture: on the test device Refrain's "Starting…" screen shows
   where the firmware's DeskThing picture was (seen by eye; nothing on the
   device can capture the screen before the browser starts).
@@ -192,6 +206,11 @@ Not verified:
 
 * Starting from the spare slot after that. It was made startable again in the
   bootloader's record, but the device has not been made to start from it.
+* The screen coming back on by itself when paused music is played again, and
+  an uninstall handing the brightness back to the firmware's service.
+* The brightness buttons pressed by hand (that the first and second key codes
+  are the two leftmost buttons is taken from how the buttons are numbered, not
+  seen), and a changed level surviving a real restart of the device.
 * A first install through the website on a device that has no Refrain yet,
   and the website's uninstall. The device-side scripts they run were verified
   by hand.

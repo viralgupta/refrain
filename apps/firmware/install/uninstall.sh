@@ -39,6 +39,8 @@ fi
 
 rm -f $DROPIN $DROPIN.tmp
 rm -rf $DEST
+# the brightness chosen with the buttons
+rm -rf /var/lib/refrain
 
 sync
 mount -o remount,ro / 2>/dev/null

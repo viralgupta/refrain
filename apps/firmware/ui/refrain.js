@@ -5,7 +5,7 @@
  * sends: track, artwork, lyrics, playback state. Written as plain ES2017 for
  * the Car Thing's Chromium 69 - no modules, no optional chaining, no build.
  *
- * Message shapes are documented in protocol/PROTOCOL.md.
+ * Message shapes are documented in docs/PROTOCOL.md.
  *
  * Timing follows Better Lyrics' renderer, which keeps two clocks:
  *   lyric time  = player time + 150 ms (word-synced) or + 115 ms (line-synced).
@@ -1316,8 +1316,12 @@
 
   // ------------------------------------------------------------------ volume
 
-  function showVolume(v) {
+  function showVolume(v) { showLevel(v, false); }
+
+  /** The bar at the bottom: the music's volume, or the screen's brightness. */
+  function showLevel(v, brightness) {
     v = clamp(Math.round(v), 0, 100);
+    setClass(volEl, 'is-brightness', brightness);
     volFill.style.transform = 'scaleX(' + (v / 100) + ')';
     volNum.textContent = String(v);
     volEl.classList.add('is-on');
@@ -1597,7 +1601,10 @@
         break;
 
       case 'input':
-        if (msg.control === 'knob' && typeof msg.delta === 'number' && msg.sent && S.lastVolume !== null) {
+        if (msg.control === 'brightness' && typeof msg.percent === 'number') {
+          // one of the two left buttons on top: the daemon has already changed the screen
+          showLevel(msg.percent, true);
+        } else if (msg.control === 'knob' && typeof msg.delta === 'number' && msg.sent && S.lastVolume !== null) {
           // show the change at once; the computer's next state confirms it
           S.lastVolume = clamp(S.lastVolume + msg.delta, 0, 100);
           showVolume(S.lastVolume);

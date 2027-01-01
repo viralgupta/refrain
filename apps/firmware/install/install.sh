@@ -88,8 +88,10 @@ esac
 NEW_CHROME_CMD=$(refrain_chrome_command "$CHROME_CMD" "$ENGINE")
 
 # Which of the firmware's own programs to stop. Only ones that exist are named.
+# "backlight" is the service that changes the screen's brightness with the
+# light in the room; refraind keeps it steady instead.
 STOP=""
-for p in superbird bluetoothd swupdate; do
+for p in superbird bluetoothd swupdate backlight; do
     grep -q "^\[program:$p\]" "$SUPERVISOR" && STOP="$STOP $p"
 done
 

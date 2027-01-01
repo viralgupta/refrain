@@ -59,6 +59,12 @@ host                                        device
 6. A device that has heard nothing for about 7 seconds treats the host as gone,
    shows its idle screen and stops pinging. A device that does not need a
    liveness check or resyncs may simply never ping.
+7. Pings are only needed while music plays, to keep the device's clock in
+   step. A device should slow them down while nothing is playing (the
+   reference firmware asks every 30 seconds then): each one wakes the
+   sender, which costs a laptop its battery, and the host reports a change
+   of its own accord anyway. It then has to allow for the longer silence
+   before treating the host as gone.
 
 Restarts:
 

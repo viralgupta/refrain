@@ -1,10 +1,10 @@
 {
   "name": "Refrain",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "released": "2027-01-01",
-  "file": "refrain-0.2.3.tgz",
-  "size": 10622394,
-  "sha256": "7ed71a06d1747c38af5cd02b70959e36bc8f75bb7995610babfbc5fd92cfb173",
+  "file": "refrain-0.2.4.tgz",
+  "size": 10634547,
+  "sha256": "186e7528b66448efbc8a016cc2e572fcbc9cee18f30388deb99101a427fd8179",
   "requires": { "firmware": "Thing Labs 8.9.2", "kernel": "4.9.113" },
   "install": {
     "pushTo": "/tmp/refrain.tar.gz",

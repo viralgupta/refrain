@@ -509,6 +509,8 @@ body, body * { pointer-events: none; }
   transition: opacity 180ms ease, transform 260ms var(--rf-ease);
 }
 #rf-volume.is-on { opacity: 1; transform: translate3d(0, 0, 0); }
+#rf-volume .rf-level-brightness, #rf-volume.is-brightness .rf-level-volume { display: none; }
+#rf-volume.is-brightness .rf-level-brightness { display: block; }
 #rf-volume-track {
   flex: 1;
   height: 6px;
