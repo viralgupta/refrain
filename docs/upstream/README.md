@@ -11,18 +11,13 @@ compares with their repository file by file.
 | added | `src/modules/serialDisplay/` (the feature and its four self-checks) and `docs/serial-display-protocol.md` |
 | changed, to hook it in | `_locales/en/messages.json`, `public/css/blyrics/components.css`, `public/script.js`, `src/core/appState.ts`, `src/index.ts`, `src/modules/settings/settings.ts`, `src/modules/ui/lyricsDock/controls.ts`, `src/modules/ui/lyricsDock/icons.ts`, `src/modules/ui/secondaryViews.ts`, `src/modules/ui/styleInjector.ts`, `src/options/options.html`, `src/options/options.ts`, `src/options/popup.css` |
 
-Sent to Better Lyrics on 2027-01-01, from forks under `viralgupta`:
-
-| | |
-|---|---|
-| feature request | [better-lyrics/better-lyrics#1205](https://github.com/better-lyrics/better-lyrics/issues/1205) |
-| code | [better-lyrics/better-lyrics#1206](https://github.com/better-lyrics/better-lyrics/pull/1206), branch `feat/serial-display` |
-| documentation page | [better-lyrics/docs#21](https://github.com/better-lyrics/docs/pull/21), branch `docs/external-display` |
+Sent to Better Lyrics on 2027-01-01: one feature request,
+[better-lyrics/better-lyrics#1205](https://github.com/better-lyrics/better-lyrics/issues/1205).
 
 Their `CONTRIBUTING.md` says they do not accept AI-generated pull requests
-from outside contributors and asks for a feature request instead. Both pull
-requests say that they were opened by an AI agent and may be closed for that
-reason; the issue is the request itself. [`FEATURE_REQUEST.md`](FEATURE_REQUEST.md)
+from outside contributors and asks for a feature request instead. A code pull
+request (#1206) and a documentation one (better-lyrics/docs#21) were opened
+the same day and closed again by us. [`FEATURE_REQUEST.md`](FEATURE_REQUEST.md)
 and [`PR_DESCRIPTION.md`](PR_DESCRIPTION.md) are the drafts they were written
 from.
 
