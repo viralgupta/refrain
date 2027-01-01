@@ -5,6 +5,10 @@ art and time-synced lyrics on the screen, the knob for volume, the button under
 it for play/pause (twice for the next song, three times for the previous one).
 One screen, nothing to configure.
 
+![The Car Thing's screen: album art on the left, the song's title and the lyrics on the right, with the word being sung lit](docs/images/screen.png)
+
+*The screen, playing a made-up song. This is the firmware's own page drawn at the device's 800×480, not a photo.*
+
 ```
  YouTube Music tab                 USB cable                  Car Thing
 ┌────────────────────────┐   newline-delimited JSON   ┌─────────────────────────┐
@@ -72,12 +76,21 @@ its checksum says whether a build is the released one.
   it and can be removed again; it does not replace the system image.
 * A Chromium-based browser (Chrome, Edge, Brave…) for Web Serial. Brave keeps it
   off until "Web Serial API" is enabled on `brave://flags`.
-* Better Lyrics with the serial-display feature (see `apps/extension/`).
+* Better Lyrics with the serial-display feature (see `apps/extension/`). It
+  adds one setting, off by default:
+
+  ![The "External display" setting in Better Lyrics' options](docs/images/extension-setting.png)
 
 ## Install
 
 From the website: open the installer page, connect the Car Thing, press
-Install. Or by hand, with `adb`:
+Install.
+
+![The website's landing page](docs/images/website.png)
+
+![The installer on the website, with the browser and the firmware checked and the Car Thing still to be chosen](docs/images/website-installer.png)
+
+Or by hand, with `adb`:
 
 ```sh
 pnpm install && pnpm build
