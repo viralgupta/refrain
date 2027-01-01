@@ -1,0 +1,86 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  HAS_R2_SECRETS: ${{ secrets.R2_SOURCEMAPS_ACCESS_KEY_ID != '' && secrets.R2_SOURCEMAPS_SECRET_ACCESS_KEY != '' && vars.R2_SOURCEMAPS_ENDPOINT != '' && vars.R2_SOURCEMAPS_BUCKET != '' && vars.SOURCEMAPS_API_URL != '' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.x"
+          cache: npm
+
+      - name: Get version and hash
+        id: version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          HASH=$(git rev-parse --short HEAD)
+          echo "NIGHTLY_VERSION=$VERSION-dev ($HASH) ${{ github.run_number }}" >> $GITHUB_ENV
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+
+      - name: Run Typescript
+        run: npm run typecheck
+
+      - name: Test lyrics compiler
+        run: npm run theme:test
+
+      - name: Run self-checks
+        env:
+          NODE_COMPILE_CACHE: ${{ runner.temp }}/node-compile-cache
+        run: npm run selfcheck
+
+      - name: Check provider stream integration
+        run: npm run check:provider-streams
+
+      - name: Update version in files
+        run: npm run update-version -- "${{ env.NIGHTLY_VERSION }}"
+
+      - name: Build extension (with sourcemap upload)
+        if: ${{ env.HAS_R2_SECRETS == 'true' }}
+        env:
+          SOURCEMAPS_BASE_URL: ${{ vars.SOURCEMAPS_API_URL }}
+          R2_ENDPOINT: ${{ vars.R2_SOURCEMAPS_ENDPOINT }}
+          R2_BUCKET: ${{ vars.R2_SOURCEMAPS_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_SOURCEMAPS_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SOURCEMAPS_SECRET_ACCESS_KEY }}
+        run: npm run build:ci
+
+      - name: Build extension (without sourcemap upload)
+        if: ${{ env.HAS_R2_SECRETS == 'false' }}
+        run: npm run build
+
+      - name: Upload Chrome artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: chrome-v${{ env.NIGHTLY_VERSION }}
+          path: dist/chrome
+
+      - name: Upload Edge artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: edge-v${{ env.NIGHTLY_VERSION }}
+          path: dist/edge
+
+      - name: Upload Firefox artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: firefox-v${{ env.NIGHTLY_VERSION }}
+          path: dist/firefox

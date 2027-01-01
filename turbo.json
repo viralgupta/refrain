@@ -1,0 +1,43 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "tui",
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
+    "typecheck": {},
+    "test": {},
+    "selfcheck": {},
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+
+    "firmware#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "VERSION",
+        "build.sh",
+        "bridge/**",
+        "install/**",
+        "kmod/prebuilt/**",
+        "ui/**",
+        "!ui/engine/**",
+        "!ui/fonts/noto/**",
+        "!ui/fonts/noto.css"
+      ],
+      "outputs": ["dist/**", "ui/engine/**", "ui/fonts/noto/**", "ui/fonts/noto.css"]
+    },
+    "firmware#test": {
+      "inputs": ["test.sh", "bridge/**"]
+    },
+
+    "better-lyrics#build": {
+      "outputs": ["dist/chrome/**", "dist/edge/**", "dist/firefox/**"]
+    },
+    "better-lyrics#typecheck": {
+      "dependsOn": ["better-lyrics#build"]
+    }
+  }
+}

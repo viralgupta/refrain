@@ -1,0 +1,587 @@
+/* The install section: the "before you start" column and the installer widget. */
+
+.install {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(56px, 8vw, 104px);
+  border-block: 1px solid var(--line);
+  background:
+    radial-gradient(70% 60% at 85% 0%, rgb(255 122 60 / 0.13), transparent 70%),
+    radial-gradient(50% 50% at 0% 100%, rgb(255 79 107 / 0.08), transparent 70%),
+    var(--bg-sunken);
+}
+
+.install__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 40px clamp(32px, 5vw, 80px);
+  align-items: start;
+}
+
+.install__intro > p {
+  margin-top: 1.25rem;
+  color: var(--text-soft);
+  font-size: 1.125rem;
+}
+
+.install__intro > .caveat {
+  font-size: 0.95rem;
+}
+
+.install__intro h3 {
+  margin-top: clamp(32px, 4vw, 48px);
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 959px) {
+  .install__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- Checklist ------------------------------------------------------------ */
+
+.checklist {
+  display: grid;
+  gap: 0.9rem;
+  list-style: none;
+  color: var(--text-soft);
+}
+
+.checklist li {
+  position: relative;
+  padding-left: 2.1rem;
+}
+
+.checklist li::before {
+  content: "";
+  position: absolute;
+  top: 0.15em;
+  left: 0;
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 1.5px solid rgb(255 154 77 / 0.55);
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ff9a4d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.2 8.3l2.5 2.5 5-5.4'/%3E%3C/svg%3E")
+      center / 70% no-repeat,
+    var(--accent-wash);
+}
+
+.checklist strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.command {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 340px;
+  margin-top: 0.6rem;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: var(--bg);
+}
+
+.command code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 0.92rem;
+}
+
+.command code::before {
+  content: "$ ";
+  color: var(--text-faint);
+}
+
+.command__copy {
+  min-height: 32px;
+  padding-inline: 0.9em;
+  border-color: var(--line);
+  font-size: 0.82rem;
+}
+
+.callout {
+  margin-top: clamp(24px, 3vw, 32px);
+  padding: 18px 20px;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-s);
+  background: rgb(255 236 222 / 0.035);
+  color: var(--text-soft);
+}
+
+.callout h4 {
+  margin-bottom: 0.35rem;
+  color: var(--text);
+}
+
+/* --- Widget --------------------------------------------------------------- */
+
+.installer {
+  padding: clamp(20px, 3vw, 34px);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow:
+    0 40px 90px -50px rgb(0 0 0 / 0.9),
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+.installer__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.installer__bundle {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+/* --- Steps ---------------------------------------------------------------- */
+
+.flow {
+  margin-top: 14px;
+  list-style: none;
+}
+
+.flow__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 0 14px;
+  padding-block: 9px;
+}
+
+/* The line that joins one marker to the next. */
+.flow__step::before {
+  content: "";
+  position: absolute;
+  top: 40px;
+  bottom: -6px;
+  left: 13.5px;
+  width: 1px;
+  background: var(--line-strong);
+}
+
+.flow__step:last-child::before {
+  display: none;
+}
+
+.flow__marker {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.flow__marker svg {
+  width: 14px;
+  height: 14px;
+}
+
+.flow__title {
+  display: block;
+  padding-top: 2px;
+  color: var(--text-faint);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.flow__detail {
+  display: block;
+  margin-top: 1px;
+  color: var(--text-faint);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.flow__step[data-status="active"] .flow__marker {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 0 4px rgb(255 154 77 / 0.16);
+}
+
+.flow__step[data-status="active"] .flow__title {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.flow__step[data-status="active"] .flow__detail {
+  color: var(--text-soft);
+}
+
+.flow__step[data-status="done"] .flow__marker {
+  border-color: rgb(134 224 160 / 0.55);
+  background: rgb(134 224 160 / 0.12);
+  color: var(--ok);
+}
+
+.flow__step[data-status="done"] .flow__title {
+  color: var(--text);
+}
+
+.flow__step[data-status="done"] .flow__detail {
+  color: var(--text-soft);
+}
+
+.flow__step[data-status="failed"] .flow__marker {
+  border-color: rgb(255 144 134 / 0.6);
+  background: rgb(255 144 134 / 0.12);
+  color: var(--danger);
+}
+
+.flow__step[data-status="failed"] .flow__title {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* A step that is waiting on the device (not on the user) breathes. */
+@keyframes flow-pulse {
+  50% {
+    box-shadow: 0 0 0 7px rgb(255 154 77 / 0.05);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .installer[data-busy] .flow__step[data-status="active"] .flow__marker {
+    animation: flow-pulse 1.4s ease-in-out infinite;
+  }
+}
+
+.flow__progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 6px;
+  background: rgb(255 236 222 / 0.12);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.flow__progress::-webkit-progress-bar {
+  border-radius: 6px;
+  background: rgb(255 236 222 / 0.12);
+}
+
+.flow__progress::-webkit-progress-value {
+  border-radius: 6px;
+  background: var(--grad);
+  transition: width 0.2s linear;
+}
+
+.flow__progress::-moz-progress-bar {
+  border-radius: 6px;
+  background: var(--grad);
+}
+
+/* --- Device summary ------------------------------------------------------- */
+
+.device-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 16px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--line);
+}
+
+.device-facts > div {
+  padding: 12px 14px;
+  background: var(--surface-raised);
+}
+
+.device-facts dt {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.device-facts dd {
+  margin-top: 2px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 519px) {
+  .device-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- Notice --------------------------------------------------------------- */
+
+.notice {
+  --tone: var(--text-soft);
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--tone);
+  border-radius: var(--radius-s);
+  background: rgb(255 236 222 / 0.035);
+}
+
+.notice[data-tone="success"] {
+  --tone: var(--ok);
+}
+
+.notice[data-tone="warning"] {
+  --tone: var(--warn);
+}
+
+.notice[data-tone="error"] {
+  --tone: var(--danger);
+}
+
+.notice__title {
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.notice__body,
+.notice__steps {
+  margin-top: 0.5rem;
+  color: var(--text-soft);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.notice__steps {
+  display: grid;
+  gap: 0.35rem;
+  padding-left: 1.3rem;
+}
+
+.notice__steps li::marker {
+  color: var(--tone);
+  font-weight: 600;
+}
+
+/* --- Actions -------------------------------------------------------------- */
+
+.installer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: 18px;
+}
+
+.installer__actions:empty {
+  display: none;
+}
+
+/* --- What to do next ------------------------------------------------------ */
+
+.next {
+  margin-top: 18px;
+  padding: 18px 20px;
+  border: 1px solid rgb(255 154 77 / 0.32);
+  border-radius: var(--radius-s);
+  background: var(--accent-wash);
+}
+
+.next h4 {
+  margin-bottom: 0.6rem;
+}
+
+.next ol {
+  display: grid;
+  gap: 0.35rem;
+  padding-left: 1.3rem;
+  color: var(--text-soft);
+  font-size: 0.95rem;
+}
+
+.next li::marker {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.next strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.next__note {
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid rgb(255 154 77 / 0.22);
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+/* --- Log ------------------------------------------------------------------ */
+
+.log {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.log summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 2px 2px;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+
+.log summary::-webkit-details-marker {
+  display: none;
+}
+
+.log summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.2s var(--ease);
+}
+
+.log[open] summary::before {
+  transform: rotate(45deg);
+}
+
+.log summary:hover {
+  color: var(--text);
+}
+
+.log__count {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.log__body {
+  margin-top: 12px;
+}
+
+.log__scroll {
+  max-height: 280px;
+  overflow: auto;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--bg);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 236 222 / 0.3) transparent;
+}
+
+.log__output {
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.log__line {
+  display: block;
+}
+
+.log__line[data-kind="command"] {
+  color: var(--accent);
+}
+
+.log__line[data-kind="info"] {
+  color: var(--text-faint);
+}
+
+.log__line[data-kind="error"] {
+  color: var(--danger);
+}
+
+.log__empty {
+  color: var(--text-faint);
+}
+
+.log__tools {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+/* --- Confirmation dialog -------------------------------------------------- */
+
+.dialog {
+  width: min(92vw, 460px);
+  padding: 28px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-l);
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: 0 40px 100px -20px rgb(0 0 0 / 0.9);
+}
+
+.dialog::backdrop {
+  background: rgb(5 3 2 / 0.72);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.dialog h3 {
+  font-size: 1.5rem;
+}
+
+.dialog p {
+  margin-top: 0.8rem;
+  color: var(--text-soft);
+}
+
+.dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.dialog .button--danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #2a0906;
+}
+
+.dialog .button--danger:hover {
+  background: #ffa69e;
+  color: #2a0906;
+}

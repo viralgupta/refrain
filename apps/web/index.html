@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Refrain: a lyrics display for YouTube Music on your Car Thing</title>
+    <meta
+      name="description"
+      content="Refrain turns a discontinued Spotify Car Thing into a dedicated now-playing and lyrics display for YouTube Music on your desktop browser. Install it from this page over USB."
+    />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b0908" />
+    <link rel="canonical" href="https://refrain.buzz/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Refrain" />
+    <meta property="og:url" content="https://refrain.buzz/" />
+    <meta property="og:title" content="Refrain: a lyrics display for YouTube Music on your Car Thing" />
+    <meta
+      property="og:description"
+      content="Album art and time-synced lyrics for YouTube Music, on a discontinued Spotify Car Thing, over one USB cable."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles/index.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header" data-header>
+      <div class="wrap site-header__inner">
+        <a class="brand" href="#top" aria-label="Refrain, back to the top">
+          <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="#ff8a3c" />
+            <circle cx="8.5" cy="12" r="2.3" fill="#1f0e04" />
+            <circle cx="8.5" cy="20" r="2.3" fill="#1f0e04" />
+            <rect x="14" y="7" width="2.4" height="18" rx="1.2" fill="#1f0e04" />
+            <rect x="19.5" y="7" width="5.5" height="18" rx="1.6" fill="#1f0e04" />
+          </svg>
+          <span>Refrain</span>
+        </a>
+        <nav class="site-nav" aria-label="Sections">
+          <a href="#how">How it works</a>
+          <a href="#features">What you get</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <a class="button button--secondary button--small" href="#install">Install</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- Hero ------------------------------------------------------------ -->
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="wrap">
+          <p class="hero__eyebrow">
+            <span class="badge"
+              ><span class="badge__dot" aria-hidden="true"></span>Early release<span data-version></span></span
+            >
+            <span>For the Spotify Car Thing</span>
+          </p>
+
+          <h1 class="hero__title" id="hero-title">
+            <span class="grad">Refrain</span>
+            <span class="dim">turns a discontinued Car Thing into a</span>
+            lyrics display for YouTube&nbsp;Music.
+          </h1>
+
+          <div class="hero__row">
+            <div class="hero__copy">
+              <p class="hero__lede">
+                A dedicated now-playing screen for YouTube Music on your desktop browser: album art and time-synced
+                lyrics for whatever is on. The knob sets the music&rsquo;s volume, the button plays, pauses and skips,
+                and everything arrives over one USB cable.
+              </p>
+              <div class="hero__actions">
+                <a class="button button--primary" href="#install">Install on your Car Thing</a>
+                <a class="link-arrow" href="#how">
+                  How it works
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M8 2.5v10M3.5 8.5 8 13l4.5-4.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </a>
+              </div>
+              <p class="hero__note">Needs Chrome, Edge or Brave on a desktop computer.</p>
+            </div>
+
+            <figure class="device" aria-labelledby="device-caption">
+              <div class="device__body" aria-hidden="true">
+                <div class="device__keys"><i></i><i></i><i></i><i></i></div>
+
+                <div class="screen" data-screen data-active="1">
+                  <div class="screen__backdrop"></div>
+                  <div class="screen__layout">
+                    <div class="screen__left">
+                      <div class="screen__art"><span class="screen__art-label">Second Verse</span></div>
+                      <div class="screen__progress"><span class="screen__progress-fill"></span></div>
+                    </div>
+                    <div class="screen__right">
+                      <p class="screen__title">Second Verse</p>
+                      <p class="screen__artist">Cable &amp; Dial</p>
+                      <div class="screen__window">
+                        <ol class="screen__lyrics" data-lyrics>
+                          <li><span>Dust</span> <span>it</span> <span>off,</span> <span>plug</span> <span>in</span></li>
+                          <li class="is-active"><span>One</span> <span>screen,</span> <span>one</span> <span>job</span></li>
+                          <li><span>Every</span> <span>word</span> <span>on</span> <span>time</span></li>
+                          <li><span>Turn</span> <span>the</span> <span>dial</span> <span>up</span></li>
+                          <li><span>Press</span> <span>to</span> <span>pause</span></li>
+                          <li><span>Press</span> <span>again</span> <span>to</span> <span>play</span></li>
+                          <li><span>Here</span> <span>comes</span> <span>the</span> <span>chorus</span></li>
+                          <li><span>Round</span> <span>it</span> <span>comes</span> <span>again</span></li>
+                        </ol>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="device__controls">
+                  <span class="device__knob"></span>
+                  <span class="device__button"></span>
+                </div>
+              </div>
+
+              <figcaption id="device-caption">
+                <span class="visually-hidden"
+                  >Illustration of Refrain on a Car Thing: album art with a thin progress bar on the left, the track
+                  title and artist at the top right, and a column of lyrics with the current line highlighted, over a
+                  blurred backdrop in the album&rsquo;s colours. The lyrics shown are placeholders.</span
+                >
+                <ul class="device__legend">
+                  <li><b>Knob</b> YouTube Music volume</li>
+                  <li><b>Button</b> play / pause</li>
+                  <li><b>Touchscreen</b> off on purpose</li>
+                </ul>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- How it works ---------------------------------------------------- -->
+      <section class="section" id="how" aria-labelledby="how-title">
+        <div class="wrap">
+          <header class="section__head">
+            <p class="kicker">How it works</p>
+            <h2 id="how-title">Three steps, then it follows the music.</h2>
+          </header>
+
+          <ol class="howto">
+            <li class="howto__step">
+              <span class="howto__number grad" aria-hidden="true">1</span>
+              <h3>Install on the Car Thing</h3>
+              <p>
+                Plug the Car Thing into your computer and run the installer on this page. It adds Refrain on top of the
+                8.9.2 firmware over USB, then restarts the device.
+              </p>
+            </li>
+            <li class="howto__step">
+              <span class="howto__number grad" aria-hidden="true">2</span>
+              <h3>Switch it on in Better Lyrics</h3>
+              <p>
+                In Better Lyrics&rsquo; settings, open the Display tab and, under External display, switch on
+                &ldquo;Send lyrics to a connected display&rdquo;.
+              </p>
+            </li>
+            <li class="howto__step">
+              <span class="howto__number grad" aria-hidden="true">3</span>
+              <h3>Connect a display in YouTube&nbsp;Music</h3>
+              <p>
+                On music.youtube.com, click the new &ldquo;Connect a display&rdquo; button in the lyrics controls and
+                pick &ldquo;Car Thing (Refrain)&rdquo;. From then on the screen follows whatever you play.
+              </p>
+            </li>
+          </ol>
+
+          <p class="caveat">
+            <strong>Steps 2 and 3 are not possible with the published extension yet.</strong>
+            The external display feature is not in the published Better Lyrics extension and is not merged upstream.
+            For now it exists only in a modified build of the extension.
+            <a data-site-link="extension" hidden>Get the modified build</a>
+          </p>
+
+          <div class="signal">
+            <div class="signal__intro">
+              <h3>What travels down the cable</h3>
+              <p>
+                The extension streams the current track, its album art, time-synced lyrics and the playback state from
+                the YouTube Music tab to the Car Thing over a USB serial port, using the browser&rsquo;s Web Serial API.
+              </p>
+            </div>
+            <ol class="signal__path">
+              <li class="signal__node">
+                <span class="signal__name">YouTube Music tab</span>
+                <span class="signal__what">Plays the music in your desktop browser</span>
+              </li>
+              <li class="signal__node">
+                <span class="signal__name">Better Lyrics extension</span>
+                <span class="signal__what">Track, album art, synced lyrics, playback state</span>
+              </li>
+              <li class="signal__node">
+                <span class="signal__name">USB serial</span>
+                <span class="signal__what">Web Serial API, about 14&nbsp;MB/s measured on the link</span>
+              </li>
+              <li class="signal__node">
+                <span class="signal__name">Car Thing</span>
+                <span class="signal__what">Draws the art, the backdrop and the lyrics</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- What you get ---------------------------------------------------- -->
+      <section class="section" id="features" aria-labelledby="features-title">
+        <div class="wrap">
+          <header class="section__head">
+            <p class="kicker">What you get</p>
+            <h2 id="features-title">A small screen with exactly one job.</h2>
+          </header>
+
+          <ul class="features">
+            <li class="feature">
+              <span class="feature__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                  <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
+                  <circle cx="12" cy="12" r="3.6" />
+                  <circle cx="12" cy="12" r="0.6" fill="currentColor" />
+                </svg>
+              </span>
+              <h3>Album art, front and centre</h3>
+              <p>
+                The current track&rsquo;s art over a blurred backdrop, in the layout of Better Lyrics&rsquo; floating
+                lyrics window.
+              </p>
+            </li>
+            <li class="feature">
+              <span class="feature__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                  <path d="M4 6.5h9M4 17.5h11" />
+                  <path d="M4 12h16" stroke-width="2.6" />
+                </svg>
+              </span>
+              <h3>Lyrics that keep time</h3>
+              <p>
+                Line- and word-synced lyrics, highlighted as the song plays, with Better Lyrics&rsquo; glow and
+                wobble on each word as it is sung. Overlapping lines and background vocals show the way they do in
+                Better Lyrics. Fonts for Hindi, Punjabi and other Indian scripts, Arabic,
+                Hebrew, Thai, Japanese, Korean, Chinese, Cyrillic and Greek are on the device.
+              </p>
+            </li>
+            <li class="feature">
+              <span class="feature__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                  <circle cx="12" cy="12" r="8.2" />
+                  <circle cx="12" cy="12" r="4.2" />
+                  <path d="M12 3.8v2.6" />
+                </svg>
+              </span>
+              <h3>A knob for the music</h3>
+              <p>The knob changes YouTube Music&rsquo;s own volume, not your computer&rsquo;s.</p>
+            </li>
+            <li class="feature">
+              <span class="feature__icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M4.5 5.5v13l8.5-6.5z" />
+                  <path d="M16.5 6v12M20 6v12" />
+                </svg>
+              </span>
+              <h3>One button: play, pause, skip</h3>
+              <p>
+                The button below the knob toggles play/pause. Press it twice for the next song, three times for
+                the previous one.
+              </p>
+            </li>
+            <li class="feature">
+              <span class="feature__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                  <rect x="3.5" y="5.5" width="17" height="13" rx="2.6" />
+                  <path d="M4 20 20 4" />
+                </svg>
+              </span>
+              <h3>Touchscreen off, on purpose</h3>
+              <p>The touchscreen is disabled on purpose, so touching the screen changes nothing.</p>
+            </li>
+            <li class="feature">
+              <span class="feature__icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M9 3v5M15 3v5M7 8h10v3.5a5 5 0 0 1-10 0zM12 16.5V21" />
+                </svg>
+              </span>
+              <h3>Everything over one USB cable</h3>
+              <p>
+                The device needs no network at all. Track, art and lyrics arrive over USB serial, measured at about
+                14&nbsp;MB/s, where a track&rsquo;s art plus lyrics is roughly 100&nbsp;KB.
+              </p>
+            </li>
+          </ul>
+
+          <div class="details">
+            <div class="panel">
+              <h3>What it puts on the device</h3>
+              <ul class="panel__list">
+                <li>
+                  Refrain is an <strong>overlay on the stock-derived 8.9.2 firmware</strong> (kernel 4.9.113), not a
+                  replacement for it.
+                </li>
+                <li>
+                  It adds a <strong>USB serial gadget driver</strong>: two small kernel modules built against the exact
+                  stock kernel.
+                </li>
+                <li>
+                  It adds a <strong>bridge daemon</strong> and its <strong>own screen UI</strong>, and it turns off
+                  the Spotify app, the Bluetooth service and the firmware's own updater.
+                </li>
+                <li><strong>ADB stays available.</strong></li>
+                <li>
+                  <strong>It can be uninstalled.</strong> The installer replaces one of the firmware&rsquo;s own
+                  files, the USB start-up script, and keeps the original as a backup. Everything else it puts on the
+                  device is new.
+                </li>
+              </ul>
+            </div>
+
+            <div class="panel panel--status">
+              <h3>Where it stands</h3>
+              <ul class="panel__list">
+                <li><strong>Early release.</strong><span data-version-sentence></span></li>
+                <li>
+                  <strong>The installer on this page has been run on one real Car Thing so far</strong>, from Brave
+                  on Windows, as a reinstall over an earlier Refrain. Other computers and browsers are untried.
+                </li>
+                <li>
+                  <strong>Chromium-based desktop browsers only</strong> (Chrome, Edge, Brave): the installer needs WebUSB
+                  and daily use needs Web Serial. Brave keeps Web Serial off until you enable "Web Serial API" on
+                  <code>brave://flags</code>.
+                </li>
+                <li>
+                  <strong>Tested on Windows 11</strong> with one Car Thing unit running the Thing Labs 8.9.2 firmware.
+                  Nothing else has been tested.
+                </li>
+                <li>
+                  The Better Lyrics side is <strong>not in the published extension yet</strong> and not merged
+                  upstream.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Install --------------------------------------------------------- -->
+      <section class="install" id="install" aria-labelledby="install-title">
+        <div class="wrap install__grid">
+          <div class="install__intro">
+            <p class="kicker">Install</p>
+            <h2 id="install-title">Install it from this page.</h2>
+            <p>
+              The installer talks to the Car Thing over USB, straight from your browser. It checks the device, copies a
+              verified firmware bundle, runs the installer on the device and restarts it.
+            </p>
+            <p class="caveat">
+              <strong>New: run on one real Car Thing so far.</strong>
+              That was from Brave on Windows. If it stops part-way on yours, the device log below the buttons says
+              where.
+            </p>
+
+            <h3>Before you start</h3>
+            <ul class="checklist">
+              <li>
+                Your Car Thing runs the <strong>Thing Labs 8.9.2 firmware</strong> with ADB enabled. It is the only
+                firmware Refrain has been tested on, and the installer checks the device before it changes anything.
+              </li>
+              <li>It is <strong>plugged into this computer</strong> over USB.</li>
+              <li>
+                <strong>DeskThing is closed</strong> and <strong>no adb server is running</strong>. To stop one:
+                <span class="command">
+                  <code>adb kill-server</code>
+                  <button
+                    type="button"
+                    class="button button--secondary command__copy"
+                    data-copy="adb kill-server"
+                    hidden
+                  >
+                    Copy
+                  </button>
+                </span>
+              </li>
+              <li>You are using <strong>Chrome, Edge or Brave on a desktop computer</strong>.</li>
+            </ul>
+
+            <aside class="callout" aria-labelledby="stock-title">
+              <h4 id="stock-title">Factory-stock Car Thing?</h4>
+              <p>
+                Flash the Thing Labs 8.9.2 ADB firmware first using
+                <a href="https://terbium.app" rel="noopener noreferrer">terbium.app</a>, then come back here.
+              </p>
+            </aside>
+          </div>
+
+          <section class="installer" data-installer aria-labelledby="installer-title">
+            <div class="installer__head">
+              <h3 id="installer-title">Installer</h3>
+              <p class="installer__bundle" data-bundle>Loading firmware information&hellip;</p>
+            </div>
+
+            <ol class="flow" data-steps aria-label="Installation steps"></ol>
+
+            <dl class="device-facts" data-device hidden>
+              <div>
+                <dt>Device</dt>
+                <dd data-device-name></dd>
+              </div>
+              <div>
+                <dt>Kernel</dt>
+                <dd data-device-kernel></dd>
+              </div>
+              <div>
+                <dt>Refrain</dt>
+                <dd data-device-refrain></dd>
+              </div>
+            </dl>
+
+            <div data-notice role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
+
+            <div class="installer__actions" data-actions></div>
+
+            <div class="next" data-next hidden>
+              <h4>What to do next</h4>
+              <ol>
+                <li>
+                  In Better Lyrics&rsquo; settings, open the <strong>Display</strong> tab and, under External display,
+                  switch on <strong>Send lyrics to a connected display</strong>.
+                </li>
+                <li>
+                  On music.youtube.com, click <strong>Connect a display</strong> in the lyrics controls.
+                </li>
+                <li>Pick <strong>Car Thing (Refrain)</strong>.</li>
+              </ol>
+              <p class="next__note">
+                The external display feature is not in the published Better Lyrics extension yet.
+                <a data-site-link="extension" hidden>Get the modified build</a>
+              </p>
+            </div>
+
+            <details class="log" data-log>
+              <summary>Device log <span class="log__count" data-log-count></span></summary>
+              <div class="log__body">
+                <div class="log__scroll" data-log-scroll tabindex="0" role="region" aria-label="Device log">
+                  <pre class="log__output" data-log-output><span class="log__empty">Nothing yet.</span></pre>
+                </div>
+                <div class="log__tools">
+                  <button type="button" class="button button--quiet button--small" data-log-copy>Copy log</button>
+                </div>
+              </div>
+            </details>
+
+            <noscript>
+              <div class="notice" data-tone="error">
+                <p class="notice__title">The installer needs JavaScript</p>
+                <p class="notice__body">Turn JavaScript on for this site and reload the page.</p>
+              </div>
+            </noscript>
+          </section>
+        </div>
+      </section>
+
+      <!-- FAQ ------------------------------------------------------------- -->
+      <section class="section" id="faq" aria-labelledby="faq-title">
+        <div class="wrap faq">
+          <header class="faq__head">
+            <p class="kicker">FAQ</p>
+            <h2 id="faq-title">Questions, answered straight.</h2>
+          </header>
+
+          <div class="faq__list">
+            <details class="faq__item">
+              <summary>
+                Does the Car Thing need Wi-Fi or internet?
+                <span class="faq__toggle" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__answer">
+                <p>
+                  No. The Car Thing has no Wi-Fi hardware (its radio is Bluetooth-only), and Refrain does not need a
+                  network: everything, including album art and lyrics, travels over the USB cable.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq__item">
+              <summary>
+                My old setup was glitchy. Is the cable too slow?
+                <span class="faq__toggle" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__answer">
+                <p>
+                  The cable is not the bottleneck: the link measures about 14&nbsp;MB/s, and a track&rsquo;s art plus
+                  lyrics is roughly 100&nbsp;KB.
+                </p>
+                <p>
+                  Stale art in other setups comes from how images are named, cached and re-sent. Refrain sends each
+                  track&rsquo;s art as bytes tied to the track id.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq__item">
+              <summary>
+                Can I go back?
+                <span class="faq__toggle" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__answer">
+                <p>
+                  Yes. Uninstall in the installer puts the firmware&rsquo;s original USB start-up script back and
+                  removes everything Refrain added. DeskThing&rsquo;s files are never deleted.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq__item">
+              <summary>
+                Which buttons do what?
+                <span class="faq__toggle" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__answer">
+                <p>
+                  The knob changes YouTube Music&rsquo;s own volume, not your computer&rsquo;s. The button below the
+                  knob toggles play/pause; two quick presses skip to the next song and three go back: to the start
+                  of the song, or to the song before if this one has only just begun. A single press takes effect
+                  about a third of a second later, once it is clear no second press is coming. The touchscreen is
+                  disabled on purpose.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq__item">
+              <summary>
+                Is it safe?
+                <span class="faq__toggle" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__answer">
+                <p>
+                  Refrain does not touch the bootloader, the kernel or the boot partitions. The installer changes
+                  nothing on the device until all of its checks have passed. Its kernel modules are verified against
+                  the kernel&rsquo;s symbol checksums before they are loaded, and ADB stays available.
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap site-footer__inner">
+        <div class="site-footer__legal">
+          <p class="brand site-footer__brand">
+            <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="9" fill="#ff8a3c" />
+              <circle cx="8.5" cy="12" r="2.3" fill="#1f0e04" />
+              <circle cx="8.5" cy="20" r="2.3" fill="#1f0e04" />
+              <rect x="14" y="7" width="2.4" height="18" rx="1.2" fill="#1f0e04" />
+              <rect x="19.5" y="7" width="5.5" height="18" rx="1.6" fill="#1f0e04" />
+            </svg>
+            <span>Refrain</span>
+          </p>
+          <p>
+            Refrain is an independent project. It is not affiliated with Spotify, Google/YouTube, or the Better Lyrics
+            project. Car Thing is a Spotify product name.
+          </p>
+          <p>This page loads nothing from other sites: no trackers, no analytics, no third-party scripts or fonts.</p>
+        </div>
+        <nav aria-label="Footer">
+          <ul class="site-footer__nav">
+            <li><a href="#how">How it works</a></li>
+            <li><a href="#features">What you get</a></li>
+            <li><a href="#install">Install</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li hidden><a data-site-link="source">Source code</a></li>
+          </ul>
+        </nav>
+      </div>
+    </footer>
+
+    <dialog class="dialog" data-uninstall-dialog aria-labelledby="uninstall-title" aria-describedby="uninstall-text">
+      <h3 id="uninstall-title">Uninstall Refrain?</h3>
+      <p id="uninstall-text">
+        This runs Refrain&rsquo;s uninstaller on the Car Thing: it puts the firmware&rsquo;s original USB start-up
+        script back and removes Refrain. The Car Thing is then restarted. DeskThing&rsquo;s files are not touched.
+      </p>
+      <div class="dialog__actions">
+        <button type="button" class="button button--secondary" data-dialog-cancel>Cancel</button>
+        <button type="button" class="button button--danger" data-dialog-confirm>Uninstall</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

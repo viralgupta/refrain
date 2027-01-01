@@ -1,0 +1,36 @@
+/* ---- this screen ---- */
+/* Where Better Lyrics' renderer lives on the Car Thing's 800x480 screen, and
+   the sizes that suit it. The renderer's own defaults are in rem, for
+   YouTube Music's page, where 1rem is 10px: 30px lyrics with an 8px glow. */
+html.rf-engine-braccato #rf-lyrics { display: none; }   /* the built-in list is not used */
+#rf-bl-scroll {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  overflow-x: hidden;
+  overflow-y: scroll;
+}
+#rf-bl-scroll::-webkit-scrollbar { display: none; }
+braccato-lyrics { display: block; }
+
+html.rf-engine-braccato {
+  --blyrics-font-size: 32px;
+  --blyrics-translated-font-size: 21px;
+  /* the glow in the same proportion to the text as on YouTube Music (0.8rem : 3rem) */
+  --blyrics-highlight-glow-radius-from: 8.53px;
+  --blyrics-padding: 8px;
+  --blyrics-margin: 0px;
+}
+/* the screen's own font stack, with the fonts that are actually on the device */
+html.rf-engine-braccato .blyrics-container,
+html.rf-engine-braccato .blyrics--line,
+html.rf-engine-braccato .blyrics--translated,
+html.rf-engine-braccato .blyrics--romanized { font-family: inherit; }
+
+/* no overflow: clip in this browser; paint containment clips the same box
+   (the renderer's own WebKit branch does this too) */
+.blyrics-sweep-cell { contain: paint; overflow: visible; }
+
+/* Lines the renderer has taken out of sight (see build.mjs: this browser has
+   no content-visibility). Hidden, they keep their box, so nothing moves. */
+.blyrics--line.rf-culled { visibility: hidden !important; will-change: auto !important; }

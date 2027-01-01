@@ -1,0 +1,18 @@
+/*
+ * Refrain's stylesheet. Hand-written, no framework.
+ *
+ *   fonts      bundled font faces
+ *   tokens     colours, type, spacing
+ *   base       reset, typography, buttons, utilities
+ *   layout     header, sections, footer
+ *   hero       headline and the device mock
+ *   sections   how it works, what you get, FAQ
+ *   installer  the install section and the installer widget
+ */
+@import "./fonts.css";
+@import "./tokens.css";
+@import "./base.css";
+@import "./layout.css";
+@import "./hero.css";
+@import "./sections.css";
+@import "./installer.css";

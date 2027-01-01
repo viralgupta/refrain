@@ -1,0 +1,17 @@
+{
+  "name": "@refrain/lyric-engine",
+  "private": true,
+  "description": "Better Lyrics' own lyrics renderer (@braccato/core), built for the Car Thing's Chromium 69. The firmware build copies dist/ into the screen's folder.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@braccato/core": "1.22.0"
+  },
+  "devDependencies": {
+    "@babel/core": "8.1.9",
+    "@babel/plugin-transform-unicode-property-regex": "8.1.5",
+    "esbuild": "0.28.2"
+  }
+}

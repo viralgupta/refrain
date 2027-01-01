@@ -1,0 +1,403 @@
+{
+ "about": "Test pattern for displays: lines that overlap, background vocals sung over and after the lead, a second singer, group vocals and an instrumental break. The words are made up.",
+ "track": {
+  "id": "fixture-overlap",
+  "title": "Overlap Test",
+  "artist": "Refrain",
+  "album": "Bench Tests",
+  "duration": 33000
+ },
+ "sync": "word",
+ "lines": [
+  {
+   "start": 2000,
+   "end": 5600,
+   "text": "First voice sings a longer opening line here (echo)",
+   "words": [
+    [
+     2000,
+     398,
+     "First "
+    ],
+    [
+     2432,
+     398,
+     "voice "
+    ],
+    [
+     2865,
+     398,
+     "sings "
+    ],
+    [
+     3297,
+     80,
+     "a "
+    ],
+    [
+     3384,
+     477,
+     "longer "
+    ],
+    [
+     3903,
+     557,
+     "opening "
+    ],
+    [
+     4508,
+     318,
+     "line "
+    ],
+    [
+     4854,
+     318,
+     "here "
+    ],
+    [
+     4300,
+     1196,
+     "(echo)",
+     1
+    ]
+   ]
+  },
+  {
+   "start": 5000,
+   "end": 8600,
+   "text": "Second line starts before the first has finished",
+   "words": [
+    [
+     5000,
+     485,
+     "Second "
+    ],
+    [
+     5527,
+     323,
+     "line "
+    ],
+    [
+     5878,
+     485,
+     "starts "
+    ],
+    [
+     6405,
+     485,
+     "before "
+    ],
+    [
+     6932,
+     242,
+     "the "
+    ],
+    [
+     7195,
+     404,
+     "first "
+    ],
+    [
+     7634,
+     242,
+     "has "
+    ],
+    [
+     7898,
+     646,
+     "finished"
+    ]
+   ]
+  },
+  {
+   "start": 8200,
+   "end": 10800,
+   "text": "Third one comes in early as well (sung over it)",
+   "words": [
+    [
+     8200,
+     460,
+     "Third "
+    ],
+    [
+     8700,
+     276,
+     "one "
+    ],
+    [
+     9000,
+     460,
+     "comes "
+    ],
+    [
+     9500,
+     184,
+     "in "
+    ],
+    [
+     9700,
+     460,
+     "early "
+    ],
+    [
+     10200,
+     184,
+     "as "
+    ],
+    [
+     10400,
+     368,
+     "well "
+    ],
+    [
+     9000,
+     537,
+     "(sung ",
+     1
+    ],
+    [
+     9583,
+     429,
+     "over ",
+     1
+    ],
+    [
+     10050,
+     322,
+     "it)",
+     1
+    ]
+   ]
+  },
+  {
+   "start": 11200,
+   "end": 14000,
+   "text": "Another singer answers from the other side",
+   "words": [
+    [
+     11200,
+     501,
+     "Another "
+    ],
+    [
+     11744,
+     429,
+     "singer "
+    ],
+    [
+     12211,
+     501,
+     "answers "
+    ],
+    [
+     12756,
+     286,
+     "from "
+    ],
+    [
+     13067,
+     215,
+     "the "
+    ],
+    [
+     13300,
+     358,
+     "other "
+    ],
+    [
+     13689,
+     286,
+     "side"
+    ]
+   ],
+   "agent": "v2"
+  },
+  {
+   "start": 12000,
+   "end": 15500,
+   "text": "While the first singer keeps going underneath",
+   "words": [
+    [
+     12000,
+     413,
+     "While "
+    ],
+    [
+     12449,
+     248,
+     "the "
+    ],
+    [
+     12718,
+     413,
+     "first "
+    ],
+    [
+     13167,
+     495,
+     "singer "
+    ],
+    [
+     13705,
+     413,
+     "keeps "
+    ],
+    [
+     14154,
+     413,
+     "going "
+    ],
+    [
+     14603,
+     826,
+     "underneath"
+    ]
+   ],
+   "agent": "v1"
+  },
+  {
+   "start": 16000,
+   "end": 19500,
+   "text": "Then everybody sings this one together (together) (now)",
+   "words": [
+    [
+     16000,
+     335,
+     "Then "
+    ],
+    [
+     16364,
+     753,
+     "everybody "
+    ],
+    [
+     17182,
+     418,
+     "sings "
+    ],
+    [
+     17636,
+     335,
+     "this "
+    ],
+    [
+     18000,
+     251,
+     "one "
+    ],
+    [
+     18273,
+     669,
+     "together "
+    ],
+    [
+     17000,
+     1104,
+     "(together) ",
+     1
+    ],
+    [
+     18300,
+     1104,
+     "(now)",
+     2
+    ]
+   ],
+   "agent": "v1000"
+  },
+  {
+   "start": 24600,
+   "end": 27500,
+   "text": "After a short break the song carries on",
+   "words": [
+    [
+     24600,
+     417,
+     "After "
+    ],
+    [
+     25053,
+     83,
+     "a "
+    ],
+    [
+     25144,
+     417,
+     "short "
+    ],
+    [
+     25597,
+     417,
+     "break "
+    ],
+    [
+     26050,
+     250,
+     "the "
+    ],
+    [
+     26322,
+     334,
+     "song "
+    ],
+    [
+     26684,
+     584,
+     "carries "
+    ],
+    [
+     27319,
+     167,
+     "on"
+    ]
+   ]
+  },
+  {
+   "start": 27500,
+   "end": 30500,
+   "text": "One last plain line to finish the pattern",
+   "words": [
+    [
+     27500,
+     244,
+     "One "
+    ],
+    [
+     27765,
+     325,
+     "last "
+    ],
+    [
+     28118,
+     406,
+     "plain "
+    ],
+    [
+     28559,
+     325,
+     "line "
+    ],
+    [
+     28912,
+     162,
+     "to "
+    ],
+    [
+     29088,
+     487,
+     "finish "
+    ],
+    [
+     29618,
+     244,
+     "the "
+    ],
+    [
+     29882,
+     568,
+     "pattern"
+    ]
+   ]
+  }
+ ]
+}

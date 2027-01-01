@@ -1,0 +1,14 @@
+{
+  "name": "firmware",
+  "private": true,
+  "description": "What runs on the Car Thing: the daemon, the screen and the installer, packed into the payload the website serves. The version is in VERSION.",
+  "scripts": {
+    "build": "node tools/run-bash.mjs build.sh",
+    "test": "node tools/run-bash.mjs test.sh",
+    "test:device": "node tools/run-bash.mjs tools/test-on-device.sh"
+  },
+  "devDependencies": {
+    "@refrain/device-fonts": "workspace:*",
+    "@refrain/lyric-engine": "workspace:*"
+  }
+}

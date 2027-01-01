@@ -1,0 +1,36 @@
+# dependencies
+node_modules/
+
+# turbo
+.turbo/
+
+# build output
+dist/
+*.tsbuildinfo
+.vite/
+
+# Generated into the screen's folder by the firmware build, from
+# packages/device-fonts and packages/lyric-engine.
+/apps/firmware/ui/engine/
+/apps/firmware/ui/fonts/noto/
+/apps/firmware/ui/fonts/noto.css
+
+# This machine only: the extension build the browser loads, backups of the
+# test device, Better Lyrics' git history for apps/extension.
+/.local/
+
+# Old scratch work and reference clones of other projects. Safe to delete.
+/.archive/
+
+# python
+__pycache__/
+
+# env
+.env
+.env*.local
+
+# logs, editors, OS
+*.log
+.DS_Store
+Thumbs.db
+*.swp

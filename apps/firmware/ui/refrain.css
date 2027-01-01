@@ -1,0 +1,533 @@
+/*
+ * Refrain on-device UI. Target: Chromium 69, 800x480, Mali-G31.
+ *
+ * The look follows Better Lyrics' defaults (Satoshi 700, inactive lines at 30%
+ * white, 0.95 -> 1 line scale, sung line centred at 37% of the viewport) laid
+ * out like its floating lyrics window.
+ *
+ * Performance rules followed here:
+ *   - anything that moves, moves with transform/opacity only (compositor);
+ *   - nothing animates forever: between lyric lines the screen is static, so
+ *     the browser stops producing frames and the device idles;
+ *   - no live CSS blur: the backdrop is blurred once on a tiny canvas and
+ *     scaled up, and a word's glow is two shadows drawn once and cross-faded;
+ *   - the set of layers does not change word by word: this browser re-plans
+ *     and repaints a great deal when it does. A line and its words become
+ *     layers together shortly before it is sung and stop being layers
+ *     together after it has faded (.is-held); the glows are a fixed set of
+ *     layers made once (#rf-glows);
+ *   - nothing newer than Chromium 69 understands: no flex "gap", "inset",
+ *     "aspect-ratio", "clamp()", ":is()".
+ *
+ * Theming: colours, fonts and proportions are custom properties on :root. A
+ * "theme" message from the computer carries Better Lyrics' own variables; the
+ * script maps the ones that make sense on this screen onto these.
+ */
+@font-face {
+  font-family: "Satoshi";
+  src: url("fonts/Satoshi-Variable.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  /* Satoshi has Latin only. "Refrain Noto" (fonts/noto.css) covers the other
+     scripts lyrics come in; the device is offline, so nothing else can. */
+  --rf-font: "Satoshi", "Refrain Noto";
+  /* Han characters are drawn differently in Japanese, Korean and the two kinds
+     of Chinese: the order is switched by the language of the lyrics below. */
+  --rf-cjk: "Refrain Noto JP", "Refrain Noto KR", "Refrain Noto SC", "Refrain Noto TC";
+  --rf-ui-fg: #ffffff;                /* title, artist, times */
+  --rf-fg: #ffffff;                   /* sung lyrics */
+  --rf-fg-inactive: rgba(255, 255, 255, 0.3);
+  --rf-fg-inactive-bg: rgba(255, 255, 255, 0.234);   /* background vocals: 78% of the above */
+  --rf-fg-soft: rgba(255, 255, 255, 0.62);
+  --rf-accent: #ffffff;
+  --rf-bg: #0b0b0f;
+  --rf-shade: rgba(0, 0, 0, 0.3);
+
+  --rf-lyric-size: 32px;
+  --rf-lyric-weight: 700;
+  --rf-lyric-line-height: 1.333;
+  --rf-lyric-pad: 8px;
+  --rf-lyric-inactive-scale: 0.95;
+  --rf-lyric-active-scale: 1;
+  --rf-translation-scale: 0.667;      /* translation size as a share of the lyric size */
+  --rf-translation-weight: 600;
+  --rf-translation-color: rgba(255, 255, 255, 0.6);
+  /* The glow around a word as it is sung (Better Lyrics: a drop shadow whose
+     blur shrinks from 0.8rem, against 3rem text, to nothing). It is drawn as
+     two fixed shadows that are cross-faded: see "word effects" in refrain.js.
+     Their blurs are 0.82 and 0.26 of that starting blur, times 2.15 - a text
+     shadow's blur is about that many times a drop shadow's. */
+  --rf-glow-color: rgba(255, 255, 255, 0.5);
+  --rf-glow-wide: 0.4702em;
+  --rf-glow-tight: 0.1491em;
+
+  --rf-pad: 28px;
+  --rf-art-size: 232px;
+  --rf-art-radius: 18px;
+  --rf-scroll-ms: 650ms;
+  --rf-scroll-ease: cubic-bezier(0.86, 0, 0.2, 1);
+  --rf-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+/* The lyrics' language decides whose shapes the shared Han characters get. */
+html[lang|="ko"] { --rf-cjk: "Refrain Noto KR", "Refrain Noto JP", "Refrain Noto SC", "Refrain Noto TC"; }
+html[lang|="zh"] { --rf-cjk: "Refrain Noto SC", "Refrain Noto TC", "Refrain Noto JP", "Refrain Noto KR"; }
+html[lang|="zh-Hant"], html[lang|="zh-TW"], html[lang|="zh-HK"], html[lang|="zh-MO"] {
+  --rf-cjk: "Refrain Noto TC", "Refrain Noto SC", "Refrain Noto JP", "Refrain Noto KR";
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 800px;
+  height: 480px;
+  overflow: hidden;
+  background: var(--rf-bg);
+  color: var(--rf-ui-fg);
+  font-family: var(--rf-font), var(--rf-cjk), sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  cursor: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The touchscreen is unused. The daemon already takes the device away from
+   the compositor; this is the belt to that pair of braces. */
+body, body * { pointer-events: none; }
+
+/* ---------------------------------------------------------------- backdrop */
+#rf-bg {
+  position: absolute;
+  top: 0; left: 0;
+  width: 800px; height: 480px;
+  overflow: hidden;
+  background: var(--rf-bg);
+}
+.rf-bg-layer {
+  position: absolute;
+  /* a 64px canvas stretched over the screen plus generous overscan */
+  top: -260px; left: -100px;
+  width: 1000px; height: 1000px;
+  opacity: 0;
+  /* Deliberately still. A drifting backdrop would keep the GPU drawing sixty
+     frames a second for as long as the device is on. */
+  transition: opacity 620ms linear;
+}
+.rf-bg-layer.is-on { opacity: 1; }
+#rf-bg-shade {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: var(--rf-shade);
+}
+
+/* ---------------------------------------------------------------- shell */
+#rf-app {
+  position: absolute;
+  top: 0; left: 0;
+  width: 800px; height: 480px;
+}
+
+#rf-idle, #rf-player {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  transition: opacity 500ms ease;
+}
+#rf-app.is-idle #rf-player { opacity: 0; }
+#rf-app:not(.is-idle) #rf-idle { opacity: 0; }
+
+#rf-idle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.rf-wordmark {
+  font-size: 64px;
+  font-weight: 900;
+  letter-spacing: -2px;
+  line-height: 1;
+}
+.rf-idle-hint {
+  margin-top: 22px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--rf-fg-soft);
+}
+.rf-idle-sub {
+  margin-top: 8px;
+  max-width: 520px;
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--rf-fg-inactive);
+}
+
+/* ---------------------------------------------------------------- artwork column */
+#rf-art-col {
+  position: absolute;
+  left: var(--rf-pad);
+  top: 98px;
+  width: var(--rf-art-size);
+  transition: transform 600ms var(--rf-ease);
+}
+#rf-art-wrap {
+  position: relative;
+  width: var(--rf-art-size);
+  height: var(--rf-art-size);
+  border-radius: var(--rf-art-radius);
+  overflow: hidden;
+  background: linear-gradient(145deg, #353538, #202023);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+}
+#rf-art-placeholder {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.22);
+}
+#rf-art {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 350ms ease;
+}
+#rf-art.is-on { opacity: 1; }
+/* A cover that is not square (a music video's frame) is shown whole, over a
+   blurred copy of itself that fills the tile, instead of losing its sides. */
+#rf-art-fill {
+  position: absolute;
+  top: -10%; left: -10%;
+  width: 120%; height: 120%;
+  object-fit: cover;
+  -webkit-filter: blur(14px) brightness(0.55) saturate(1.25);
+  filter: blur(14px) brightness(0.55) saturate(1.25);
+  opacity: 0;
+  transition: opacity 350ms ease;
+}
+#rf-art-wrap.is-uneven #rf-art-fill.is-on { opacity: 1; }
+#rf-art-wrap.is-uneven #rf-art { object-fit: contain; }
+#rf-paused {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+#rf-app.is-paused #rf-paused { opacity: 1; }
+/* shown for a moment when the button is pressed twice (next) or three times
+   (previous): the song itself takes a second to change */
+#rf-skip {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+#rf-skip svg { display: none; }
+#rf-skip.is-on { opacity: 1; transition-duration: 80ms; }
+#rf-skip.is-next #rf-skip-next, #rf-skip.is-previous #rf-skip-previous { display: block; }
+
+#rf-progress {
+  margin-top: 18px;
+  opacity: 0.7;
+}
+#rf-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+}
+#rf-bar-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--rf-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+#rf-times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--rf-fg-soft);
+}
+
+/* ---------------------------------------------------------------- content column */
+#rf-content {
+  position: absolute;
+  top: 0;
+  left: calc(var(--rf-pad) + var(--rf-art-size) + 28px);
+  right: 0;
+  height: 100%;
+}
+#rf-header {
+  position: absolute;
+  top: var(--rf-pad);
+  left: 0;
+  right: var(--rf-pad);
+  transition: transform 600ms var(--rf-ease);
+}
+#rf-title {
+  font-size: 24px;
+  font-weight: 720;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#rf-artist {
+  margin-top: 3px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--rf-fg-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------------------------------------------------------------- lyrics */
+#rf-lyrics-view {
+  position: absolute;
+  top: 92px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  /* fade lines in and out at the top and bottom edges */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 84%, transparent 100%);
+  transition: opacity 400ms ease;
+}
+#rf-lyrics {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  padding: 0 var(--rf-pad) 0 0;
+  transform: translate3d(0, 0, 0);
+  transition: transform var(--rf-scroll-ms) var(--rf-scroll-ease);
+  will-change: transform;
+}
+#rf-lyrics.no-anim { transition: none; }
+
+.rf-line {
+  position: relative;
+  padding: var(--rf-lyric-pad) 0.25em var(--rf-lyric-pad) 0;
+  font-size: var(--rf-lyric-size);
+  font-weight: var(--rf-lyric-weight);
+  line-height: var(--rf-lyric-line-height);
+  color: var(--rf-fg-inactive);
+  transform: scale(var(--rf-lyric-inactive-scale));
+  transform-origin: left center;
+  transition: transform 166ms ease, color 500ms ease;
+  overflow-wrap: break-word;
+}
+.rf-line.is-focus { transform: scale(var(--rf-lyric-active-scale)); }
+/* A line is "held" from the moment it is first sung until it has faded again:
+   it and each of its words are layers for that time, made and dropped
+   together. (This browser re-plans and repaints a great deal whenever the set
+   of layers changes, so it must not change word by word.) A held line is
+   drawn last: whatever is drawn after a moving layer has to become a layer
+   too, and that would otherwise be every line below it. */
+.rf-line.is-held { z-index: 1; will-change: transform; }
+.rf-line.is-held .rf-wg { will-change: transform; }
+.rf-line.is-gap.is-held .rf-dot { will-change: transform, opacity; }
+/* a line without word timing lights up as a whole */
+.rf-line.is-lit:not(.has-words) { color: var(--rf-fg); transition: transform 166ms ease, color 330ms ease; }
+
+.rf-line.is-right { text-align: right; transform-origin: right center; padding-left: 0.25em; padding-right: 0; }
+.rf-line.is-center { text-align: center; transform-origin: center center; }
+.rf-line.is-rtl { direction: rtl; }
+
+/* A word in a box of its own: what lets it wobble as it starts, and where the
+   copies of it that make its glow are put (refrain.js, "word effects"). */
+.rf-wg {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: baseline;
+}
+/* The glow copies: a fixed set of layers over the lines, each moved to the
+   word it is lent to. They are never made or dropped while a song plays. */
+#rf-glows {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.rf-glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  font-size: var(--rf-lyric-size);
+  font-weight: var(--rf-lyric-weight);
+  line-height: var(--rf-lyric-line-height);
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  opacity: 0;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+.rf-glow-wide .rf-glow-on { text-shadow: 0 0 var(--rf-glow-wide) var(--rf-glow-color); }
+.rf-glow-tight .rf-glow-on { text-shadow: 0 0 var(--rf-glow-tight) var(--rf-glow-color); }
+
+.rf-word { transition: color 500ms ease; }
+/* Lines without word timing: each word fades in on its own, a little after the
+   one before it (the delay is set per word when the line starts), and they all
+   fade back out together. */
+.rf-lword { color: var(--rf-fg-inactive); transition: color 500ms ease; }
+.rf-line.is-lit .rf-lword { color: var(--rf-fg); transition-duration: 330ms; }
+/* Word-by-word fill: a gradient a little over twice the word's width slides
+   across it. A word keeps the gradient for as long as its line is lit - a
+   finished word is simply the gradient slid all the way over. (Swapping a
+   finished word to a solid colour instead would run the colour transition
+   above from the dim colour, and the word would blink.) */
+.rf-line.is-lit.has-words .rf-word {
+  background-image: linear-gradient(90deg,
+    var(--rf-fg) 0%, var(--rf-fg) 45.4%,
+    var(--rf-fg-inactive) 54.6%, var(--rf-fg-inactive) 100%);
+  background-size: 220% 100%;
+  background-position: 100% 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.rf-line.is-lit.has-words .rf-word.is-done { background-position: 0 0; }
+/* The line has been sung. For one style pass the words that were sung are
+   solid and bright (identical on screen to the finished gradient, and with no
+   transition); when the classes come off again, the colour transition fades
+   them out. */
+.rf-line.is-leaving .rf-word.is-done { color: var(--rf-fg); transition: none; }
+/* Background vocals: a smaller row under the line, timed on its own. */
+.rf-line-bgrow, .rf-line.is-bg { font-size: 0.75em; font-weight: 500; }
+.rf-line-bgrow { color: var(--rf-fg-inactive-bg); }
+.rf-line.is-lit.has-words .rf-line-bgrow .rf-word {
+  background-image: linear-gradient(90deg, var(--rf-fg) 0%, var(--rf-fg) 45.4%, var(--rf-fg-inactive-bg) 54.6%, var(--rf-fg-inactive-bg) 100%);
+}
+
+.rf-sub {
+  margin-top: 6px;
+  font-size: calc(var(--rf-lyric-size) * var(--rf-translation-scale));
+  font-weight: var(--rf-translation-weight);
+  line-height: 1.3;
+  color: var(--rf-translation-color);
+}
+.rf-roman {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 3px 11px;
+  font-size: calc(var(--rf-lyric-size) * var(--rf-translation-scale) / 1.25);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.rf-line.is-lit .rf-sub { color: rgba(255, 255, 255, 0.82); }
+
+/* instrumental break: three dots that fill as the break elapses */
+.rf-line.is-gap { height: calc(var(--rf-lyric-size) * 1.333 + var(--rf-lyric-pad) * 2); }
+.rf-dot {
+  display: inline-block;
+  width: 13px; height: 13px;
+  margin-right: 11px;
+  border-radius: 50%;
+  background: var(--rf-fg);
+  opacity: 0.3;
+  transition: opacity 400ms linear, transform 400ms var(--rf-ease);
+}
+.rf-dot.is-on { opacity: 1; transform: scale(1.15); }
+
+/* plain (unsynced) lyrics: smaller, all lines equally visible */
+#rf-lyrics.is-static .rf-line {
+  font-size: calc(var(--rf-lyric-size) * 0.75);
+  color: rgba(255, 255, 255, 0.86);
+  transform: none;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+#rf-lyrics.is-static { transition: transform 1000ms linear; }
+
+#rf-lyrics-status {
+  position: absolute;
+  left: 0; right: var(--rf-pad);
+  top: 120px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--rf-fg-inactive);
+  opacity: 0;
+  transition: opacity 300ms ease;
+  /* it is drawn after the lyrics: a layer of its own from the start, so that
+     layers moving in the lyrics never turn it into one and back */
+  will-change: opacity;
+}
+#rf-lyrics-status.is-on { opacity: 1; }
+
+/* no lyrics for this track: title and artist sit beside the artwork */
+#rf-app.no-lyrics #rf-lyrics-view { opacity: 0; }
+#rf-app.no-lyrics #rf-header { transform: translate3d(0, 150px, 0); }
+#rf-app.no-lyrics #rf-title { font-size: 34px; white-space: normal; max-height: 2.4em; }
+#rf-app.no-lyrics #rf-artist { font-size: 20px; margin-top: 8px; }
+
+/* ---------------------------------------------------------------- volume */
+#rf-volume {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  width: 360px;
+  margin-left: -180px;
+  height: 56px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  border-radius: 28px;
+  background: rgba(18, 18, 22, 0.92);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition: opacity 180ms ease, transform 260ms var(--rf-ease);
+}
+#rf-volume.is-on { opacity: 1; transform: translate3d(0, 0, 0); }
+#rf-volume-track {
+  flex: 1;
+  height: 6px;
+  margin: 0 14px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+#rf-volume-fill {
+  width: 100%; height: 100%;
+  background: #fff;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 120ms linear;
+}
+#rf-volume-num {
+  width: 34px;
+  text-align: right;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

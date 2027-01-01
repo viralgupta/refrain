@@ -1,0 +1,28 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Versions are written to package.json exactly as installed: what ends up on a
+# Car Thing, and on the site that installs it, should not drift with a range.
+saveExact: true
+
+# Better Lyrics' own scripts rely on pre/post hooks (prebuild, pretypecheck).
+enablePrePostScripts: true
+
+# Better Lyrics imports this package without listing it in its package.json,
+# which npm's flat node_modules lets it do. It is made visible here instead of
+# changing their file.
+publicHoistPattern:
+  - "@codemirror/language"
+
+allowBuilds:
+  esbuild: true
+
+# Added by pnpm itself: these exact versions were newer than its waiting period
+# for fresh releases when the workspace was set up. They are the font files
+# firmware 0.2.3 already ships.
+minimumReleaseAgeExclude:
+  - '@fontsource-variable/noto-sans-jp@6.0.2'
+  - '@fontsource-variable/noto-sans-kr@6.0.2'
+  - '@fontsource-variable/noto-sans-sc@6.0.2'
+  - '@fontsource-variable/noto-sans-tc@6.0.2'

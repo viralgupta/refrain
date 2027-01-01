@@ -1,0 +1,22 @@
+{
+  "name": "refrain",
+  "private": true,
+  "description": "Turns a Spotify Car Thing into a now-playing display for YouTube Music.",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev --filter=web",
+    "test": "turbo run test && turbo run selfcheck -- serialDisplay",
+    "test:device": "pnpm --filter firmware run test:device",
+    "check-types": "turbo run typecheck",
+    "firmware:publish": "turbo run build --filter=firmware && pnpm --filter web run firmware:pull",
+    "extension:stage": "turbo run build --filter=better-lyrics && node scripts/stage-extension.mjs",
+    "upstream": "git --git-dir=.local/better-lyrics.git"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.10"
+  },
+  "packageManager": "pnpm@11.21.0",
+  "engines": {
+    "node": ">=22.12"
+  }
+}

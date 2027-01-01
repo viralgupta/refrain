@@ -1,0 +1,11 @@
+{
+  // Type-checks the build configuration, which runs in Node rather than in a
+  // browser. It follows its imports into src/, so the few shared modules it
+  // uses are checked against Node's types as well.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"]
+  },
+  "include": ["vite.config.ts", "vite.plugins.ts"]
+}

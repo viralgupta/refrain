@@ -1,0 +1,79 @@
+#!/bin/sh
+# refrain-gadget
+#
+# USB gadget setup for Refrain. Installed in place of the Thing Labs firmware's
+# /etc/init.d/S49usbgadget; the original is kept in /usr/share/refrain/backup/.
+#
+# The Car Thing shows up on the computer as two things at once:
+#   - a USB serial port (CDC-ACM) that carries the now-playing protocol
+#   - ADB, exactly as before, so the device stays serviceable
+#
+# ADB is set up first and unconditionally, the same way the original script
+# does it. If the serial part cannot be added for any reason (a kernel module
+# that will not load, say) the device comes up exactly like the original
+# firmware: ADB only, same USB ids. Nothing here may stop the script early.
+
+G=/sys/kernel/config/usb_gadget/g1
+MODULES=/usr/share/refrain/modules
+
+echo "refrain: configuring USB gadget"
+
+mkdir -p /dev/usb-ffs/adb
+mount -t configfs none /sys/kernel/config/ 2>/dev/null
+
+mkdir -p $G
+echo 0x1d6b > $G/idVendor      # Linux Foundation
+echo 0x1014 > $G/idProduct     # as the original firmware; changed below if serial comes up
+echo 0x0100 > $G/bcdDevice
+echo 0x0200 > $G/bcdUSB
+mkdir -p $G/strings/0x409
+cat /sys/class/efuse/usid > $G/strings/0x409/serialnumber
+echo Spotify > $G/strings/0x409/manufacturer
+echo Superbird > $G/strings/0x409/product
+
+echo 1       > $G/os_desc/use
+echo 0xcd    > $G/os_desc/b_vendor_code
+echo MSFT100 > $G/os_desc/qw_sign
+
+mkdir -p $G/configs/c.1
+echo 500 > $G/configs/c.1/MaxPower
+
+# ---- ADB --------------------------------------------------------------------
+mkdir -p $G/functions/ffs.adb
+mount -t functionfs adb /dev/usb-ffs/adb
+/usr/bin/adbd &
+sleep 3s   # adbd has to write its descriptors before the gadget is bound
+
+# ---- serial -----------------------------------------------------------------
+# The stock kernel was built without the CDC-ACM gadget function. These two
+# modules, built from the same kernel source with matching symbol versions,
+# add it.
+serial=false
+if { [ -d /sys/module/u_serial ] || insmod $MODULES/u_serial.ko; } &&
+   { [ -d /sys/module/usb_f_acm ] || insmod $MODULES/usb_f_acm.ko; } &&
+   mkdir -p $G/functions/acm.usb0
+then
+    serial=true
+fi
+
+if [ "$serial" = true ]; then
+    echo 0x0104 > $G/idProduct         # "multifunction composite gadget"
+    echo 0x0200 > $G/bcdDevice
+    # Two functions, one of which spans two interfaces: announce the device as
+    # "interface association" class so every OS groups them correctly.
+    echo 0xEF > $G/bDeviceClass
+    echo 0x02 > $G/bDeviceSubClass
+    echo 0x01 > $G/bDeviceProtocol
+    echo "Car Thing (Refrain)" > $G/strings/0x409/product
+    ln -s $G/functions/acm.usb0 $G/configs/c.1/
+else
+    echo "refrain: serial function unavailable, continuing with ADB only"
+fi
+
+ln -s $G/functions/ffs.adb $G/configs/c.1/
+ln -s $G/configs/c.1 $G/os_desc
+
+UDC=$(ls -1 /sys/class/udc/ | head -n 1)
+echo "$UDC" > $G/UDC
+
+echo "refrain: USB done (serial=$serial)"

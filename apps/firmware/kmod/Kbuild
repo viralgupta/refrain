@@ -1,0 +1,13 @@
+# Out-of-tree build of the USB CDC-ACM gadget function for the stock Car Thing
+# kernel (4.9.113, commit 9a2e9190b35c of spsgsb/kernel-common).
+#
+# The stock kernel has libcomposite and configfs built in but was configured
+# without CONFIG_USB_CONFIGFS_ACM, so `mkdir functions/acm.usb0` fails. These
+# two modules add it at runtime; nothing in the kernel image is replaced.
+#
+# Sources are copied unmodified from drivers/usb/gadget/function/ by build.sh.
+
+obj-m := u_serial.o usb_f_acm.o
+usb_f_acm-y := f_acm.o
+
+ccflags-y := -I$(srctree)/drivers/usb/gadget -I$(srctree)/drivers/usb/gadget/udc

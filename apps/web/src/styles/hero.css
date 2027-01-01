@@ -1,0 +1,516 @@
+/* The hero and its device mock. */
+
+/*
+ * `overflow: clip` rather than `hidden` throughout this file: a hidden box
+ * can still be scrolled by find-in-page or by focus moving inside it, which
+ * would shift the glow or the lyrics out of place. A clipped box cannot.
+ */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  padding-block: clamp(28px, 4vw, 56px) clamp(56px, 8vw, 104px);
+}
+
+/* A warm glow behind the device, and a little grain so it does not band. */
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 18% -12% -30% 30%;
+  background:
+    radial-gradient(closest-side at 60% 50%, rgb(255 112 60 / 0.26), transparent 100%),
+    radial-gradient(closest-side at 30% 70%, rgb(255 79 107 / 0.16), transparent 100%);
+  pointer-events: none;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+.hero__eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-bottom: clamp(18px, 2.4vw, 28px);
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.5em 0.95em;
+  border: 1px solid rgb(255 154 77 / 0.42);
+  border-radius: 999px;
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+
+.badge__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgb(255 154 77 / 0.2);
+}
+
+/*
+ * The headline is set like a lyric sheet: the name and the payoff are
+ * "sung", the words in between sit back. Both stay well above 4.5:1.
+ */
+.hero__title {
+  font-size: clamp(2.35rem, 0.9rem + 5.6vw, 4.9rem);
+  line-height: 0.98;
+  letter-spacing: -0.042em;
+}
+
+.hero__title .dim {
+  color: rgb(255 255 255 / 0.62);
+}
+
+.hero__row {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  /* Top-aligned, so the call to action stays high on short laptop screens. */
+  align-items: start;
+  gap: clamp(36px, 6vw, 88px);
+  margin-top: clamp(30px, 3.6vw, 46px);
+}
+
+.hero__lede {
+  max-width: 46ch;
+  color: var(--text-soft);
+  font-size: clamp(1.1rem, 1rem + 0.5vw, 1.3rem);
+  line-height: 1.55;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  margin-top: 30px;
+}
+
+.hero__note {
+  margin-top: 18px;
+  color: var(--text-faint);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 899px) {
+  .hero__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- Device --------------------------------------------------------------- */
+
+.device {
+  width: 100%;
+  max-width: 680px;
+  margin-inline: auto;
+}
+
+/* Everything inside is sized in percentages of the body's width, so the whole
+   device scales as one object. */
+.device__body {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20.5%;
+  padding: 3% 0 3% 3%;
+  border-radius: 6.5% / 12.5%;
+  background: linear-gradient(155deg, #2c2725 0%, #191514 38%, #0e0c0b 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.15),
+    inset 0 0 0 1px rgb(255 240 230 / 0.06),
+    0 50px 100px -30px rgb(0 0 0 / 0.85),
+    0 40px 120px -40px rgb(255 110 50 / 0.4);
+}
+
+/* The row of preset keys along the top edge. */
+.device__keys {
+  position: absolute;
+  bottom: 100%;
+  left: 8%;
+  width: 56%;
+  display: flex;
+  align-items: flex-end;
+  gap: 3.5%;
+}
+
+.device__keys i {
+  flex: 1;
+  aspect-ratio: 11 / 1;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(#3b3532, #1d1917);
+}
+
+.device__controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 8%;
+}
+
+.device__knob {
+  position: relative;
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, #4b433f 0%, #241f1d 40%, #0c0a09 100%);
+  box-shadow:
+    0 0 0 1.5px #050404,
+    0 14px 22px -8px rgb(0 0 0 / 0.9),
+    inset 0 1.5px 0 rgb(255 255 255 / 0.16);
+}
+
+/* Grip ridges around the rim. */
+.device__knob::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgb(255 255 255 / 0.08) 0deg 1.6deg, transparent 1.6deg 5deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 64%, #000 65% 100%);
+  mask: radial-gradient(circle, transparent 0 64%, #000 65% 100%);
+}
+
+/* The flat cap in the middle. */
+.device__knob::after {
+  content: "";
+  position: absolute;
+  inset: 17%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #36302d, #181413 60%, #0f0c0b);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 0 0 1px rgb(0 0 0 / 0.6);
+}
+
+.device__button {
+  width: 22%;
+  aspect-ratio: 1;
+  margin-top: 20%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #3b3532, #141110 70%);
+  box-shadow:
+    0 0 0 1.5px #050404,
+    inset 0 1px 0 rgb(255 255 255 / 0.14);
+}
+
+/* --- Screen ---------------------------------------------------------------
+   An 800x480 panel. Its contents are sized in cqw (1cqw = 8px at native
+   resolution), so the mock renders the same layout at any width. */
+
+.screen {
+  --active: 1;
+  --line: 7.4cqw;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  aspect-ratio: 5 / 3;
+  container-type: inline-size;
+  border-radius: 2.6% / 4.3%;
+  background: #0a0605;
+  color: #fff;
+  font-family: var(--font-body);
+}
+
+.screen[data-active="0"] {
+  --active: 0;
+}
+.screen[data-active="1"] {
+  --active: 1;
+}
+.screen[data-active="2"] {
+  --active: 2;
+}
+.screen[data-active="3"] {
+  --active: 3;
+}
+.screen[data-active="4"] {
+  --active: 4;
+}
+.screen[data-active="5"] {
+  --active: 5;
+}
+.screen[data-active="6"] {
+  --active: 6;
+}
+.screen[data-active="7"] {
+  --active: 7;
+}
+
+/* The album art's colours, blown up and blurred. */
+.screen__backdrop {
+  position: absolute;
+  z-index: -2;
+  inset: -25%;
+  background:
+    radial-gradient(circle at 28% 42%, #ff7a3d 0%, transparent 46%),
+    radial-gradient(circle at 70% 70%, #b3215c 0%, transparent 50%),
+    radial-gradient(circle at 78% 22%, #ffb14d 0%, transparent 38%), #2a0f2e;
+  filter: blur(7cqw) saturate(1.2);
+}
+
+/* Darkens the backdrop for legibility, and adds the glass. */
+.screen::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(10 5 4 / 0.42), rgb(10 5 4 / 0.62));
+}
+
+.screen::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(118deg, rgb(255 255 255 / 0.08) 0%, transparent 30%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  pointer-events: none;
+}
+
+.screen__layout {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 36cqw minmax(0, 1fr);
+  /* One row, exactly as tall as the screen: the lyrics must not stretch it. */
+  grid-template-rows: minmax(0, 1fr);
+  gap: 5cqw;
+  padding: 6cqw 5.5cqw;
+}
+
+.screen__left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2.6cqw;
+}
+
+/* A made-up album cover, drawn with gradients. */
+.screen__art {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 2cqw;
+  background:
+    radial-gradient(circle at 50% 56%, #ffe9b8 0 15%, #ffbe5c 15.5% 16%, transparent 16.5%),
+    radial-gradient(circle at 50% 56%, rgb(255 190 92 / 0.55) 0, transparent 44%),
+    linear-gradient(180deg, #2b0f3a 0%, #8a1f4f 36%, #ff5a4d 62%, #ffb45c 100%);
+  box-shadow: 0 2.5cqw 6cqw rgb(0 0 0 / 0.45);
+}
+
+/* Horizon stripes across the lower half of the cover. */
+.screen__art::before {
+  content: "";
+  position: absolute;
+  inset: 56% 0 0;
+  background: repeating-linear-gradient(180deg, rgb(43 15 58 / 0.92) 0 1.1cqw, transparent 1.1cqw 3.1cqw);
+}
+
+.screen__art-label {
+  position: absolute;
+  left: 2.2cqw;
+  top: 1.8cqw;
+  font-size: 1.5cqw;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.85);
+}
+
+.screen__progress {
+  overflow: hidden;
+  height: 0.75cqw;
+  border-radius: 1cqw;
+  background: rgb(255 255 255 / 0.22);
+}
+
+.screen__progress-fill {
+  display: block;
+  width: calc(11% + var(--active) * 11.5%);
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+}
+
+.screen__right {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.screen__title {
+  overflow: hidden;
+  font-size: 3.5cqw;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.screen__artist {
+  margin-top: 0.5cqw;
+  color: rgb(255 255 255 / 0.64);
+  font-size: 2.6cqw;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* The part of the lyrics that fits on screen; lines fade out towards the bottom. */
+.screen__window {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  overflow: clip;
+  margin-top: 4cqw;
+  -webkit-mask-image: linear-gradient(#000 0 62%, transparent 98%);
+  mask-image: linear-gradient(#000 0 62%, transparent 98%);
+}
+
+/* The current line always sits on the second row. */
+.screen__lyrics {
+  list-style: none;
+  transform: translateY(calc((1 - var(--active)) * var(--line)));
+}
+
+.screen__lyrics li {
+  height: var(--line);
+  color: rgb(255 255 255 / 0.3);
+  font-size: 4.1cqw;
+  font-weight: 700;
+  line-height: var(--line);
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.screen__lyrics li.is-active {
+  color: #fff;
+}
+
+.screen__lyrics span:nth-child(1) {
+  --w: 0;
+}
+.screen__lyrics span:nth-child(2) {
+  --w: 1;
+}
+.screen__lyrics span:nth-child(3) {
+  --w: 2;
+}
+.screen__lyrics span:nth-child(4) {
+  --w: 3;
+}
+.screen__lyrics span:nth-child(5) {
+  --w: 4;
+}
+.screen__lyrics span:nth-child(6) {
+  --w: 5;
+}
+
+@keyframes sing {
+  from {
+    color: rgb(255 255 255 / 0.42);
+  }
+  to {
+    color: #fff;
+  }
+}
+
+/* Motion only once the script is cycling lines, and only if the visitor is
+   fine with motion. Without either, the mock is a still frame. */
+@media (prefers-reduced-motion: no-preference) {
+  .screen[data-playing] .screen__lyrics {
+    transition: transform 0.7s var(--ease);
+  }
+
+  .screen[data-playing] .screen__lyrics li {
+    transition: color 0.5s;
+  }
+
+  .screen[data-playing] .screen__lyrics li.is-active span {
+    animation: sing 0.4s var(--ease) both;
+    animation-delay: calc(0.2s + var(--w) * 0.34s);
+  }
+
+  .screen[data-playing] .screen__progress-fill {
+    transition: width 3.2s linear;
+  }
+
+  .screen[data-playing] .screen__window {
+    transition: opacity 0.35s;
+  }
+
+  .screen[data-playing][data-rewinding] .screen__window {
+    opacity: 0;
+  }
+
+  .screen[data-playing][data-rewinding] .screen__lyrics,
+  .screen[data-playing][data-rewinding] .screen__progress-fill {
+    transition: none;
+  }
+}
+
+/* --- Legend under the device --------------------------------------------- */
+
+.device__legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 26px;
+  margin-top: clamp(22px, 3vw, 32px);
+  list-style: none;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+.device__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.device__legend li::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.device__legend b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Too narrow for one row: a tidy left-aligned column, centred as a block. */
+@media (max-width: 559px) {
+  .device__legend {
+    flex-direction: column;
+    align-items: flex-start;
+    width: fit-content;
+    margin-inline: auto;
+  }
+}

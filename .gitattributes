@@ -1,0 +1,15 @@
+* text=auto
+
+# What these folders hold is packed into the firmware payload as it is, and the
+# payload is checked by checksum: the bytes must not depend on who checked the
+# repository out. The Car Thing's shell also cannot run scripts with CRLF.
+/apps/firmware/** text=auto eol=lf
+/packages/** text=auto eol=lf
+*.sh text eol=lf
+/apps/firmware/install/S49usbgadget text eol=lf
+
+*.ko binary
+*.woff2 binary
+*.png binary
+*.tgz binary
+*.wasm binary

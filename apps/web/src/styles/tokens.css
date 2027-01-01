@@ -1,0 +1,55 @@
+/*
+ * Design tokens. Dark and warm: near-black surfaces with a brown cast, warm
+ * off-white text, and one accent taken from the middle of the brand gradient.
+ * Text colours are chosen to clear WCAG AA (4.5:1) on every surface below.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Surfaces, darkest to lightest */
+  --bg: #0b0908;
+  --bg-sunken: #080605;
+  --surface: #141110;
+  --surface-raised: #1b1716;
+  --line: rgb(255 236 222 / 0.1);
+  --line-strong: rgb(255 236 222 / 0.2);
+
+  /* Text */
+  --text: #f6efe8;
+  --text-soft: #c7bbb1;
+  --text-faint: #a09389;
+
+  /* The gradient, and the single accent derived from it */
+  --grad-start: #ff4f6b;
+  --grad-mid: #ff8a3c;
+  --grad-end: #ffc857;
+  --grad: linear-gradient(100deg, var(--grad-start) 0%, var(--grad-mid) 52%, var(--grad-end) 100%);
+  --accent: #ff9a4d;
+  --accent-ink: #1f0e04;
+  --accent-wash: rgb(255 154 77 / 0.12);
+
+  /* Status */
+  --ok: #86e0a0;
+  --warn: #ffd06b;
+  --danger: #ff9086;
+
+  /* Type */
+  --font-display:
+    "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-body:
+    "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono:
+    "Geist Mono", ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Shape and rhythm */
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-l: 26px;
+  --wrap: 1180px;
+  --gutter: clamp(20px, 5vw, 56px);
+  --section-gap: clamp(88px, 12vw, 164px);
+  --header-height: 68px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
